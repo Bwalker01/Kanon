@@ -166,7 +166,13 @@ def sign_in(root: Path) -> Session:
         if not proxy_refusal(error):
             raise
         app = _app_from_settings(root, error)
-    installation = call("GET", f"/repos/{repo}/installation", jwt, kind="jwt")
+    try:
+        installation = call("GET", f"/repos/{repo}/installation", jwt, kind="jwt")
+    except GitHubError as error:
+        if app.get("source") == "kanon.toml" and error.status == 401:  # CP-1: the proxy also breaks the JWT
+            raise GitHubError(f"{error}; this network's proxy refused GET /app and then rejected the App's JWT, so the "
+                              "App cannot sign in here; use a session on the person's computer", 401) from None
+        raise
     wanted = {k: v for k, v in PERMISSIONS.items() if k in (installation.get("permissions") or {})}
     grant = call("POST", f"/app/installations/{installation['id']}/access_tokens", jwt,
                  {"repositories": [repo.split("/", 1)[1]], "permissions": wanted}, kind="jwt")

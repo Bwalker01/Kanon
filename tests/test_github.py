@@ -593,3 +593,29 @@ def test_a_url_rewrite_in_an_included_config_file_stops_the_push(repo, tmp_path)
     git(repo, "config", "include.path", str(extra))
     with pytest.raises(github.GitHubError, match="rewrites URLs"):
         github.push(repo, github.Session("ada-dev/project", "t"), "kanon/build/plan")
+
+
+def test_a_rejected_jwt_after_the_fallback_says_the_app_cannot_sign_in_here(repo, monkeypatch):  # CP-1 (c)
+    _with_app_settings(repo)
+
+    def call(method, path, token=None, body=None, kind="token"):
+        if path == "/app":
+            raise github.GitHubError(f"GitHub GET /app: 403 {PROXY}", 403)
+        raise github.GitHubError(f"GitHub {method} {path}: 401 A JSON web token could not be decoded", 401)
+    monkeypatch.setattr(github, "call", call)
+    with pytest.raises(github.GitHubError, match="cannot sign in here") as raised:
+        github.sign_in(repo)
+    assert raised.value.status == 401
+
+
+def test_a_rejected_jwt_without_the_fallback_is_reported_as_it_is(repo, monkeypatch):
+    answers = {("GET", "/app"): SIGN_IN[("GET", "/app")]}
+    fake = FakeGitHub(answers)
+
+    def call(method, path, token=None, body=None, kind="token"):
+        if path.endswith("/installation"):
+            raise github.GitHubError(f"GitHub {method} {path}: 401 Bad credentials", 401)
+        return fake(method, path, token, body, kind)
+    monkeypatch.setattr(github, "call", call)
+    with pytest.raises(github.GitHubError, match="401 Bad credentials$"):
+        github.sign_in(repo)

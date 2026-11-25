@@ -114,8 +114,7 @@ def test_push_refuses_other_branches_and_never_shows_the_token(repo, monkeypatch
     def failing(cmd, **kwargs):  # stands in for git: no network in tests
         seen.append(cmd)
         if cmd[1:3] == ["ls-remote", "--get-url"]:
-            return subprocess.CompletedProcess(cmd, 0, cmd[3] + "
-", "")
+            return subprocess.CompletedProcess(cmd, 0, cmd[3] + "\n", "")
         if cmd[1] != "push":
             return subprocess.CompletedProcess(cmd, 1, "", "")
         header = kwargs["env"]["GIT_CONFIG_VALUE_0"].split("Basic ", 1)[1]
@@ -318,8 +317,7 @@ def test_push_ignores_the_persons_git_configuration(repo, monkeypatch):  # K-406
         seen.update(cmd=cmd, env=kwargs.get("env") or {})
         return subprocess.CompletedProcess(cmd, 0, "", "")
     monkeypatch.setattr(github.subprocess, "run", lambda cmd, **kw: capture(cmd, **kw) if cmd[1] == "push"
-                        else subprocess.CompletedProcess(cmd, 0, cmd[3] + "
-", "") if cmd[1:3] == ["ls-remote", "--get-url"]
+                        else subprocess.CompletedProcess(cmd, 0, cmd[3] + "\n", "") if cmd[1:3] == ["ls-remote", "--get-url"]
                         else subprocess.CompletedProcess(cmd, 1, "", ""))
     github.push(repo, github.Session("ada-dev/project", "ghs_secret"), "kanon/build/plan")
     assert seen["env"]["GIT_CONFIG_GLOBAL"] == os.devnull and seen["env"]["GIT_CONFIG_NOSYSTEM"] == "1"

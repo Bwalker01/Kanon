@@ -98,9 +98,11 @@ Filled by CP-1 and step 6.
 
 ### A-2: Editable Install in the Cloud Setup Script
 
+Sequence step 6 waits for this action.
+
 1. Either start a cloud session on the "Kanon" environment and ask it: "Propose with update_environment changing the setup script's `uv tool install` line for kanon to `uv tool install --editable .`, keeping every other line"; then approve the app's prompt after reading the script it shows. Or open the "Kanon" environment's settings in the Claude app and make that change yourself.
-2. Start a new cloud session on the environment and ask it to: add a blank line to the end of `src/kanon/__init__.py`; run `kanon verify` with the installed tool on PATH, not `uv run`; then undo the edit with `git checkout -- src/kanon`.
-3. Confirm: `kanon verify` prints no `note:` line about the installed kanon (CP-3 prints one when the install is a copy); reply `done cloud-session-parity A-2` with the output. `uv run` cannot show this, since it always uses the project's editable install (Kritos R1, B-1).
+2. Start a new cloud session on the environment, on any branch, and ask it to run `"$(head -1 "$(command -v kanon)" | sed 's/^#!//')" -c "import kanon; print(kanon.__file__)"`, which asks the installed tool's own Python where `kanon` is loaded from, and to report only whether that path is under the checkout's `src/kanon`.
+3. Confirm: the answer is yes (an editable install; a copy loads from the tool's own folder); reply `done cloud-session-parity A-2` with the answer. `uv run` cannot show this, since it always uses the project's editable install (Kritos R1, B-1; R2, B-9).
 
 ## 4. Review
 
@@ -110,10 +112,11 @@ Filled by CP-1 and step 6.
 | P2 | Plan fixes (3fc4ff2) | Kritos (`kritos-reviewer` agent) | correct | K-11 to K-13 | K-11: probe (f) records the URL Git uses and `push` drops command-line Git config. K-12: step (a) reports yes or no, never script text. K-13: `kanon github pr` does the first push, and the second session runs the plan-branch code and shows the fallback. Non-blocking K-14 to K-18 applied; probe steps moved to 1.1.1. |
 | P3 | Plan fixes (98bbdcf) | Kritos (`kritos-reviewer` agent) | correct | K-19 | Round limit reached. K-19: `push` keeps its own `GIT_CONFIG_COUNT` pairs and drops only `GIT_CONFIG_PARAMETERS` and inherited pairs. Non-blocking K-20 (push URL from `git push --dry-run`), K-21 (Actions section), K-22 (step 5 push authorised) and K-23 (`--includes`) applied. These fixes were not independently reviewed: owner decides between approving the plan and a round P4.. Owner reviewed 2026-11-25 |
 | R1 | CP-2 (8cda0c3), CP-3 (b1d54ba), CP-4 (afaf9ad), CP-5 (2703600), the CP-1 record (6cbb1e1), A-2 (12f5bbd) and the Phase 1 records commit 5f1dc7b | Kritos (`kritos-reviewer` agent) | correct | B-1 | 639 passed, 2 skipped on the three items merged into the plan branch; every change makes a test fail when removed. B-1: A-2's check used `uv run`, which cannot see the tool install; replaced with the installed `kanon verify`. Non-blocking B-2 (worktree config bypassed the URL check; push now checks with its own environment, 20c27f4), B-3 (pasted report noted), B-4 (A-2 withdrawal reason labelled), B-5 (ADR-016 assessment and ADR-014 pointer, bb62a03) applied. B-6: CP-4 and the A-2 action were committed on the plan branch, since `kanon branch merge` refuses item branches that change work files. B-7: the merge of pull request #6 (246db8d) carries the name `kanon-agent[bot]` with the owner's email; no change. |
+| R2 | R1 fixes: CP-2 (20c27f4), CP-5 (bb62a03), records (893685b) | Kritos (`kritos-reviewer` agent) | correct | B-8, B-9 | 641 passed, 2 skipped on the merged items. B-8: the new URL check failed open when `GIT_CONFIG_COUNT` was inherited; it now drops that variable and fails closed on any Git error, with tests that fail without the fix (1affcd2). B-9: A-2's check needed CP-3's code on the session's branch; replaced by asking the installed tool's Python where `kanon` loads from, which works on any branch. Non-blocking B-10 (moot: no edit), B-11 (A-2 states that step 6 waits for it; the Blocks column takes only action IDs), B-12 (acceptance written as a condition) and B-13 (ADR-014 date, 3e482fc) applied. |
 
 ### Probe Report (Plan Section 1.4)
 
-Recorded here because the approved Plan, which holds section 1.4, is hashed. Acceptance row 1 was checked only against the owner's pasted report: no transcript of the owner's session is readable here, and the owner accepts that with the result (Kritos R1, B-3). Step 6 uses A-2's method (the installed `kanon verify` shows no note) in place of `stale_install` under `uv run`.
+Recorded here because the approved Plan, which holds section 1.4, is hashed. Acceptance row 1 was checked only against the owner's pasted report: no transcript of the owner's session is readable here, to be accepted by the owner with the result (Kritos R1, B-3; R2, B-12). Step 6 uses A-2's method (the installed tool's Python loads `kanon` from the checkout) in place of `stale_install` under `uv run`.
 
 CP-1 ran on 2026-11-25 in a cloud session the owner started on the "Kanon" environment, on `main` at 2b586b3; the owner pasted its report into chat. A first session started by the assistant (`create_session`) ran nothing: it treated a request relayed from another session as not the owner's approval and waited for the owner.
 

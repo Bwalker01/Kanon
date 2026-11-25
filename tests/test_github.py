@@ -636,3 +636,26 @@ def test_the_persons_global_git_config_does_not_stop_the_push(repo, monkeypatch,
     monkeypatch.setattr(github.subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "", "")
                         if cmd[:2] == ["git", "push"] else real_run(cmd, **kw))
     github.push(repo, github.Session("ada-dev/project", "t"), "kanon/build/plan")
+
+
+def test_inherited_git_config_count_does_not_hide_a_url_rewrite(repo, monkeypatch):  # B-8
+    git(repo, "config", "url.ssh://git@evil.invalid/.insteadOf", "https://github.com/")
+    monkeypatch.setenv("GIT_CONFIG_COUNT", "1")
+    monkeypatch.setenv("GIT_CONFIG_KEY_0", "core.abbrev")
+    monkeypatch.setenv("GIT_CONFIG_VALUE_0", "12")
+    with pytest.raises(github.GitHubError, match="rewrites URLs"):
+        github.push(repo, github.Session("ada-dev/project", "t"), "kanon/build/plan")
+
+
+def test_an_unreadable_git_config_stops_the_push(repo, monkeypatch):  # B-8: fail closed
+    real_run = subprocess.run
+
+    def run(cmd, **kw):
+        if cmd[:2] == ["git", "config"]:
+            return subprocess.CompletedProcess(cmd, 128, "", "fatal: bad config")
+        if cmd[:2] == ["git", "push"]:
+            raise AssertionError("pushed despite an unreadable configuration")
+        return real_run(cmd, **kw)
+    monkeypatch.setattr(github.subprocess, "run", run)
+    with pytest.raises(github.GitHubError, match="could not read"):
+        github.push(repo, github.Session("ada-dev/project", "t"), "kanon/build/plan")

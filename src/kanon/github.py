@@ -225,11 +225,14 @@ def push(root: Path, session: Session, branch: str) -> None:
     if not re.fullmatch(r"kanon/[A-Za-z0-9._/-]+", branch):
         raise GitHubError(f"Kanon pushes only kanon/* branches, not {branch}")
     inherited = {k: v for k, v in os.environ.items()  # K-11, K-19: no command-line config but push's own
-                 if k != "GIT_CONFIG_PARAMETERS" and not re.fullmatch(r"GIT_CONFIG_(KEY|VALUE)_\d+", k)}
+                 if k not in ("GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT")
+                 and not re.fullmatch(r"GIT_CONFIG_(KEY|VALUE)_\d+", k)}  # B-8: COUNT too
     isolated = {**inherited, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
-    local = subprocess.run(["git", "config", "--get-regexp", r"^url\."], cwd=root, capture_output=True,
-                           text=True, env=isolated).stdout.strip()  # K-23, B-2: local, worktree and included files
-    if local:
+    found = subprocess.run(["git", "config", "--get-regexp", r"^url\."], cwd=root, capture_output=True,
+                           text=True, env=isolated)  # K-23, B-2: local, worktree and included files
+    if found.returncode not in (0, 1):  # 1 is "no match"; anything else fails closed (B-8)
+        raise GitHubError(f"could not read this repository's Git configuration: {found.stderr.strip()}")
+    if found.stdout.strip():
         raise GitHubError("this repository's Git configuration rewrites URLs (url.*.insteadOf); remove it so the push "
                           "goes as the App, not as you")
     header = base64.b64encode(f"x-access-token:{session.token}".encode()).decode()

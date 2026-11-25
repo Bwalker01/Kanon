@@ -1,6 +1,6 @@
 ---
 type: work
-status: awaiting-approval
+status: in-progress
 updated: 2026-11-25
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-11-25
 
 > **Summary:** Part of Phase 1 completion: move cloud sessions towards everything a local session can do, through the
 > Kanon App where possible. Probe the cloud limits again, let the App sign in without `GET /app`, report stale installs.
-> **Decision needed:** Approve the plan (`kanon approve cloud-session-parity --plan` or a reply), or ask for review round P4 of the fixes after P3.
+> **Decision:** Plan approved by Bwalker01 on 2026-11-25. Build in progress; the result is approved by merging its pull request.
 
 ## 1. Plan
 
@@ -89,11 +89,13 @@ Filled by CP-1 and step 6.
 |---|---|---|---|---|---|
 | P1 | Plan (20186ed) | Kritos (`kritos-reviewer` agent) | correct | K-1 to K-4 | K-1: remote-session-limits findings left unchanged; only its Actions change. K-2: CP-5 adds ADR-016 and the rule 14 update; step 7 names who runs `kanon github pr` and where. K-3: `get_environment` returns no values; probe (f) tests the App's own push. K-4: refusal defined; behaviour without the installation record stated; acceptance row for the setup-script proposal. Non-blocking K-5 to K-10 applied. |
 | P2 | Plan fixes (3fc4ff2) | Kritos (`kritos-reviewer` agent) | correct | K-11 to K-13 | K-11: probe (f) records the URL Git uses and `push` drops command-line Git config. K-12: step (a) reports yes or no, never script text. K-13: `kanon github pr` does the first push, and the second session runs the plan-branch code and shows the fallback. Non-blocking K-14 to K-18 applied; probe steps moved to 1.1.1. |
-| P3 | Plan fixes (98bbdcf) | Kritos (`kritos-reviewer` agent) | correct | K-19 | Round limit reached. K-19: `push` keeps its own `GIT_CONFIG_COUNT` pairs and drops only `GIT_CONFIG_PARAMETERS` and inherited pairs. Non-blocking K-20 (push URL from `git push --dry-run`), K-21 (Actions section), K-22 (step 5 push authorised) and K-23 (`--includes`) applied. These fixes were not independently reviewed: owner decides between approving the plan and a round P4. |
+| P3 | Plan fixes (98bbdcf) | Kritos (`kritos-reviewer` agent) | correct | K-19 | Round limit reached. K-19: `push` keeps its own `GIT_CONFIG_COUNT` pairs and drops only `GIT_CONFIG_PARAMETERS` and inherited pairs. Non-blocking K-20 (push URL from `git push --dry-run`), K-21 (Actions section), K-22 (step 5 push authorised) and K-23 (`--includes`) applied. These fixes were not independently reviewed: owner decides between approving the plan and a round P4.. Owner reviewed 2026-11-25 |
 
 ## 4. Decision
 
-Pending.
+| Item | Decision | Date | Basis |
+|---|---|---|---|
+| Plan | Approved | 2026-11-25 | Owner in chat: "I approve the cloud session parity plan". Transcribed by the assistant for Bwalker01; commit `6206e82`; material: plan; sha256:afa1bc305b3e2f45886f1ac6fb4d636c875dd83118e4830bd17355d8d7815f14 |
 
 ## 5. Cost
 

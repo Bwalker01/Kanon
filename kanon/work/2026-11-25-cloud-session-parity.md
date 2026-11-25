@@ -87,7 +87,7 @@ Filled by CP-1 and step 6.
 
 | ID | Action | Assignee | Blocks | Done |
 |---|---|---|---|---|
-| A-1 | Add the 401 to the report to Anthropic | Bwalker01 | | no |
+| A-1 | Add the 401 to the report to Anthropic | Bwalker01 | | yes |
 | A-2 | Make the cloud setup script install `kanon` as an editable install | Bwalker01 | | no |
 
 ### A-1: Add the 401 to the Report to Anthropic

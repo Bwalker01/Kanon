@@ -1,6 +1,6 @@
 ---
 type: work
-status: in-progress
+status: awaiting-approval
 updated: 2026-11-25
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-11-25
 
 > **Summary:** Part of Phase 1 completion: move cloud sessions towards everything a local session can do, through the
 > Kanon App where possible. Probe the cloud limits again, let the App sign in without `GET /app`, report stale installs.
-> **Decision:** Plan approved by Bwalker01 on 2026-11-25. Build in progress; the result is approved by merging its pull request.
+> **Decision needed:** Accept the R3 fixes (B-14, B-15), which were not independently reviewed, or ask for round R4; then the App opens the pull request and your merge approves the result.
 
 ## 1. Plan
 
@@ -101,7 +101,7 @@ Filled by CP-1 and step 6.
 Sequence step 6 waits for this action.
 
 1. Either start a cloud session on the "Kanon" environment and ask it: "Propose with update_environment changing the setup script's `uv tool install` line for kanon to `uv tool install --editable .`, keeping every other line"; then approve the app's prompt after reading the script it shows. Or open the "Kanon" environment's settings in the Claude app and make that change yourself.
-2. Start a new cloud session on the environment, on any branch, and ask it to run `"$(head -1 "$(command -v kanon)" | sed 's/^#!//')" -c "import kanon; print(kanon.__file__)"`, which asks the installed tool's own Python where `kanon` is loaded from, and to report only whether that path is under the checkout's `src/kanon`.
+2. Start a new cloud session on the environment, on any branch, and ask it to run `"$(head -1 "$(command -v kanon)" | sed 's/^#!//')" -c "import kanon; print(kanon.__file__)"`, which asks the installed tool's own Python where `kanon` is loaded from, and to report only whether that path is under the checkout's `src/kanon`, and also whether `command -v kanon` lies under `~/.local/bin` (uv's tool folder), so a project `.venv` earlier on PATH cannot answer for the tool (B-15).
 3. Confirm: the answer is yes (an editable install; a copy loads from the tool's own folder); reply `done cloud-session-parity A-2` with the answer. `uv run` cannot show this, since it always uses the project's editable install (Kritos R1, B-1; R2, B-9).
 
 ## 4. Review
@@ -113,6 +113,7 @@ Sequence step 6 waits for this action.
 | P3 | Plan fixes (98bbdcf) | Kritos (`kritos-reviewer` agent) | correct | K-19 | Round limit reached. K-19: `push` keeps its own `GIT_CONFIG_COUNT` pairs and drops only `GIT_CONFIG_PARAMETERS` and inherited pairs. Non-blocking K-20 (push URL from `git push --dry-run`), K-21 (Actions section), K-22 (step 5 push authorised) and K-23 (`--includes`) applied. These fixes were not independently reviewed: owner decides between approving the plan and a round P4.. Owner reviewed 2026-11-25 |
 | R1 | CP-2 (8cda0c3), CP-3 (b1d54ba), CP-4 (afaf9ad), CP-5 (2703600), the CP-1 record (6cbb1e1), A-2 (12f5bbd) and the Phase 1 records commit 5f1dc7b | Kritos (`kritos-reviewer` agent) | correct | B-1 | 639 passed, 2 skipped on the three items merged into the plan branch; every change makes a test fail when removed. B-1: A-2's check used `uv run`, which cannot see the tool install; replaced with the installed `kanon verify`. Non-blocking B-2 (worktree config bypassed the URL check; push now checks with its own environment, 20c27f4), B-3 (pasted report noted), B-4 (A-2 withdrawal reason labelled), B-5 (ADR-016 assessment and ADR-014 pointer, bb62a03) applied. B-6: CP-4 and the A-2 action were committed on the plan branch, since `kanon branch merge` refuses item branches that change work files. B-7: the merge of pull request #6 (246db8d) carries the name `kanon-agent[bot]` with the owner's email; no change. |
 | R2 | R1 fixes: CP-2 (20c27f4), CP-5 (bb62a03), records (893685b) | Kritos (`kritos-reviewer` agent) | correct | B-8, B-9 | 641 passed, 2 skipped on the merged items. B-8: the new URL check failed open when `GIT_CONFIG_COUNT` was inherited; it now drops that variable and fails closed on any Git error, with tests that fail without the fix (1affcd2). B-9: A-2's check needed CP-3's code on the session's branch; replaced by asking the installed tool's Python where `kanon` loads from, which works on any branch. Non-blocking B-10 (moot: no edit), B-11 (A-2 states that step 6 waits for it; the Blocks column takes only action IDs), B-12 (acceptance written as a condition) and B-13 (ADR-014 date, 3e482fc) applied. |
+| R3 | R2 fixes: CP-2 (1affcd2), CP-5 (3e482fc), records (1f0d082) | Kritos (`kritos-reviewer` agent) | correct | B-14 | Round limit reached. 643 passed, 2 skipped on the merged items; B-8 to B-13 resolved. B-14: an inherited `GIT_CONFIG` made `git config` read another file, so the URL check failed open; `push` now drops `GIT_CONFIG` and also refuses unless `git ls-remote --get-url`, under push's environment, returns the App's URL unchanged, which covers any other source (99d11d5, with the test stubs fixed in 43e55e3; the two new tests fail on 1affcd2's code). Non-blocking B-15 (A-2 also reports where `kanon` is found) applied. These fixes were not independently reviewed: owner decides between accepting the result and a round R4. |
 
 ### Probe Report (Plan Section 1.4)
 

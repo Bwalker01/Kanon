@@ -88,12 +88,19 @@ Filled by CP-1 and step 6.
 | ID | Action | Assignee | Blocks | Done |
 |---|---|---|---|---|
 | A-1 | Add the 401 to the report to Anthropic | Bwalker01 | | no |
+| A-2 | Make the cloud setup script install `kanon` as an editable install | Bwalker01 | | no |
 
 ### A-1: Add the 401 to the Report to Anthropic
 
 1. In the Claude app, send feedback (`/feedback`, or the session menu's feedback option) from a cloud session that never printed environment values, as for A-1 of `2026-11-23-remote-session-limits.md`.
 2. Report that on 2026-11-25, besides the 403 on `GET /app`, the agent proxy turned a valid App JWT into a 401 "A JSON web token could not be decoded" on `GET /repos/{owner}/{repo}/installation`, so a GitHub App cannot sign in from a cloud session at all (section 4, Probe Report).
 3. Confirm: the feedback is sent; reply `done cloud-session-parity A-1`.
+
+### A-2: Editable Install in the Cloud Setup Script
+
+1. Either start a cloud session on the "Kanon" environment and ask it: "Propose with update_environment changing the setup script's `uv tool install` line for kanon to `uv tool install --editable .`, keeping every other line"; then approve the app's prompt after reading the script it shows. Or open the "Kanon" environment's settings in the Claude app and make that change yourself.
+2. Start a new cloud session on the environment and ask it to run `uv run python -c "from pathlib import Path; from kanon import sync; print(sync.stale_install(Path('.')))"` after editing any file under `src/kanon`.
+3. Confirm: it prints `None` (CP-1 (a) found the install was not editable); reply `done cloud-session-parity A-2` with the output.
 
 ## 4. Review
 

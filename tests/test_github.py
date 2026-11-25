@@ -619,3 +619,20 @@ def test_a_rejected_jwt_without_the_fallback_is_reported_as_it_is(repo, monkeypa
     monkeypatch.setattr(github, "call", call)
     with pytest.raises(github.GitHubError, match="401 Bad credentials$"):
         github.sign_in(repo)
+
+
+def test_a_url_rewrite_in_worktree_config_stops_the_push(repo):  # B-2
+    git(repo, "config", "extensions.worktreeConfig", "true")
+    git(repo, "config", "--worktree", "url.ssh://git@evil.invalid/.insteadOf", "https://github.com/")
+    with pytest.raises(github.GitHubError, match="rewrites URLs"):
+        github.push(repo, github.Session("ada-dev/project", "t"), "kanon/build/plan")
+
+
+def test_the_persons_global_git_config_does_not_stop_the_push(repo, monkeypatch, tmp_path):  # B-2: it is ignored anyway
+    personal = tmp_path / "global.gitconfig"
+    personal.write_text('[url "git@github.com:"]\n\tinsteadOf = https://github.com/\n', encoding="utf-8")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(personal))
+    real_run = subprocess.run
+    monkeypatch.setattr(github.subprocess, "run", lambda cmd, **kw: subprocess.CompletedProcess(cmd, 0, "", "")
+                        if cmd[:2] == ["git", "push"] else real_run(cmd, **kw))
+    github.push(repo, github.Session("ada-dev/project", "t"), "kanon/build/plan")

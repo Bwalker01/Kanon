@@ -224,14 +224,15 @@ def push(root: Path, session: Session, branch: str) -> None:
     """
     if not re.fullmatch(r"kanon/[A-Za-z0-9._/-]+", branch):
         raise GitHubError(f"Kanon pushes only kanon/* branches, not {branch}")
-    local = subprocess.run(["git", "config", "--local", "--includes", "--get-regexp", r"^url\."], cwd=root,
-                           capture_output=True, text=True).stdout.strip()  # K-23: included files too
+    inherited = {k: v for k, v in os.environ.items()  # K-11, K-19: no command-line config but push's own
+                 if k != "GIT_CONFIG_PARAMETERS" and not re.fullmatch(r"GIT_CONFIG_(KEY|VALUE)_\d+", k)}
+    isolated = {**inherited, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+    local = subprocess.run(["git", "config", "--get-regexp", r"^url\."], cwd=root, capture_output=True,
+                           text=True, env=isolated).stdout.strip()  # K-23, B-2: local, worktree and included files
     if local:
         raise GitHubError("this repository's Git configuration rewrites URLs (url.*.insteadOf); remove it so the push "
                           "goes as the App, not as you")
     header = base64.b64encode(f"x-access-token:{session.token}".encode()).decode()
-    inherited = {k: v for k, v in os.environ.items()  # K-11, K-19: no command-line config but push's own
-                 if k != "GIT_CONFIG_PARAMETERS" and not re.fullmatch(r"GIT_CONFIG_(KEY|VALUE)_\d+", k)}
     env = {**inherited, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0",
            "GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_0": "http.https://github.com/.extraHeader",
            "GIT_CONFIG_VALUE_0": f"Authorization: Basic {header}", "GIT_CONFIG_KEY_1": "credential.helper",

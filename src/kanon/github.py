@@ -27,8 +27,18 @@ PERMISSIONS = {"contents": "write", "pull_requests": "write", "metadata": "read"
 MARKER = "<!-- kanon:pull-request -->"
 
 
+PROXY_REFUSAL = "not permitted through this proxy"
+
+
 class GitHubError(RuntimeError):
-    pass
+    def __init__(self, message: str, status: int | None = None):
+        super().__init__(message)
+        self.status = status
+
+
+def proxy_refusal(error: GitHubError) -> bool:
+    """A cloud session's agent proxy refused the path: a 403 carrying the proxy's message (CP-2)."""
+    return error.status == 403 and PROXY_REFUSAL in str(error)
 
 
 # ---------------------------------------------------------------- key, settings and identity
@@ -130,7 +140,7 @@ def call(method: str, path: str, token: str | None = None, body: dict | None = N
             detail = json.loads(detail).get("message", detail)
         except (ValueError, AttributeError):
             pass
-        raise GitHubError(f"GitHub {method} {path}: {error.code} {detail}") from None
+        raise GitHubError(f"GitHub {method} {path}: {error.code} {detail}", error.code) from None
     except urllib.error.URLError as error:
         raise GitHubError(f"GitHub could not be reached: {error.reason}") from None
     return json.loads(raw) if raw else None
@@ -150,12 +160,34 @@ def sign_in(root: Path) -> Session:
     issuer, key = app_id(root), load_key()
     repo = repository(root)
     jwt = make_jwt(issuer, key)
-    app = call("GET", "/app", jwt, kind="jwt")
-    installation = call("GET", f"/repos/{repo}/installation", jwt, kind="jwt")
+    try:
+        app = call("GET", "/app", jwt, kind="jwt")
+    except GitHubError as error:
+        if not proxy_refusal(error):
+            raise
+        app = _app_from_settings(root, error)
+    try:
+        installation = call("GET", f"/repos/{repo}/installation", jwt, kind="jwt")
+    except GitHubError as error:
+        if app.get("source") == "kanon.toml" and error.status == 401:  # CP-1: the proxy also breaks the JWT
+            raise GitHubError(f"{error}; this network's proxy refused GET /app and then rejected the App's JWT, so the "
+                              "App cannot sign in here; use a session on the person's computer", 401) from None
+        raise
     wanted = {k: v for k, v in PERMISSIONS.items() if k in (installation.get("permissions") or {})}
     grant = call("POST", f"/app/installations/{installation['id']}/access_tokens", jwt,
                  {"repositories": [repo.split("/", 1)[1]], "permissions": wanted}, kind="jwt")
     return Session(repo, grant["token"], installation, app, grant.get("permissions") or {})
+
+
+def _app_from_settings(root: Path, refusal: GitHubError) -> dict:
+    """The App record from `[github]` in kanon.toml, used when the proxy refuses `GET /app` (CP-2)."""
+    configured = settings(root)
+    missing = [k for k in ("app_id", "app_slug") if not str(configured.get(k, "")).strip()]
+    if missing:
+        raise GitHubError(f"{refusal}; add {' and '.join(missing)} to [github] in kanon/kanon.toml so Kanon can sign in "
+                          "without it", refusal.status)
+    slug = str(configured["app_slug"])
+    return {"id": configured["app_id"], "slug": slug, "name": slug, "source": "kanon.toml"}
 
 
 def check(root: Path) -> list[str]:
@@ -165,6 +197,8 @@ def check(root: Path) -> list[str]:
              f"Installed on: {session.repo} (installation {session.installation.get('id')}, "
              f"{session.installation.get('repository_selection')} repositories)",
              "Token permissions: " + ", ".join(f"{k}: {v}" for k, v in sorted(session.granted.items()))]
+    if session.app.get("source") == "kanon.toml":
+        lines.insert(1, "App record from kanon/kanon.toml: GitHub refused GET /app through this network's proxy")
     missing = [k for k, v in PERMISSIONS.items() if session.granted.get(k) not in (v, "write")]
     extra = sorted(set(session.installation.get("permissions") or {}) - set(PERMISSIONS))
     if missing:
@@ -190,17 +224,28 @@ def push(root: Path, session: Session, branch: str) -> None:
     """
     if not re.fullmatch(r"kanon/[A-Za-z0-9._/-]+", branch):
         raise GitHubError(f"Kanon pushes only kanon/* branches, not {branch}")
-    local = subprocess.run(["git", "config", "--local", "--get-regexp", r"^url\."], cwd=root, capture_output=True,
-                           text=True).stdout.strip()
-    if local:
+    inherited = {k: v for k, v in os.environ.items()  # K-11, K-19: no command-line config but push's own
+                 if k not in ("GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT")
+                 and not re.fullmatch(r"GIT_CONFIG_(KEY|VALUE)_\d+", k)}  # B-8, B-14
+    isolated = {**inherited, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+    found = subprocess.run(["git", "config", "--get-regexp", r"^url\."], cwd=root, capture_output=True,
+                           text=True, env=isolated)  # K-23, B-2: local, worktree and included files
+    if found.returncode not in (0, 1):  # 1 is "no match"; anything else fails closed (B-8)
+        raise GitHubError(f"could not read this repository's Git configuration: {found.stderr.strip()}")
+    if found.stdout.strip():
         raise GitHubError("this repository's Git configuration rewrites URLs (url.*.insteadOf); remove it so the push "
                           "goes as the App, not as you")
     header = base64.b64encode(f"x-access-token:{session.token}".encode()).decode()
-    env = {**os.environ, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0",
+    env = {**inherited, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1", "GIT_TERMINAL_PROMPT": "0",
            "GIT_CONFIG_COUNT": "2", "GIT_CONFIG_KEY_0": "http.https://github.com/.extraHeader",
            "GIT_CONFIG_VALUE_0": f"Authorization: Basic {header}", "GIT_CONFIG_KEY_1": "credential.helper",
            "GIT_CONFIG_VALUE_1": ""}
     url = f"https://github.com/{session.repo}.git"
+    resolved = subprocess.run(["git", "ls-remote", "--get-url", url], cwd=root, capture_output=True, text=True,
+                              env=env).stdout.strip()
+    if resolved != url:  # B-14: whatever the source, Git must push to the App's URL unchanged
+        raise GitHubError("Git would rewrite the App's push URL here; remove the url.* setting so the push goes as the "
+                          "App, not as you")
     result = subprocess.run(["git", "push", url, f"refs/heads/{branch}:refs/heads/{branch}"],
                             cwd=root, capture_output=True, text=True, env=env)
     if result.returncode != 0:

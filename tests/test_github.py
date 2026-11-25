@@ -113,6 +113,9 @@ def test_push_refuses_other_branches_and_never_shows_the_token(repo, monkeypatch
 
     def failing(cmd, **kwargs):  # stands in for git: no network in tests
         seen.append(cmd)
+        if cmd[1:3] == ["ls-remote", "--get-url"]:
+            return subprocess.CompletedProcess(cmd, 0, cmd[3] + "
+", "")
         if cmd[1] != "push":
             return subprocess.CompletedProcess(cmd, 1, "", "")
         header = kwargs["env"]["GIT_CONFIG_VALUE_0"].split("Basic ", 1)[1]
@@ -315,6 +318,8 @@ def test_push_ignores_the_persons_git_configuration(repo, monkeypatch):  # K-406
         seen.update(cmd=cmd, env=kwargs.get("env") or {})
         return subprocess.CompletedProcess(cmd, 0, "", "")
     monkeypatch.setattr(github.subprocess, "run", lambda cmd, **kw: capture(cmd, **kw) if cmd[1] == "push"
+                        else subprocess.CompletedProcess(cmd, 0, cmd[3] + "
+", "") if cmd[1:3] == ["ls-remote", "--get-url"]
                         else subprocess.CompletedProcess(cmd, 1, "", ""))
     github.push(repo, github.Session("ada-dev/project", "ghs_secret"), "kanon/build/plan")
     assert seen["env"]["GIT_CONFIG_GLOBAL"] == os.devnull and seen["env"]["GIT_CONFIG_NOSYSTEM"] == "1"
@@ -658,4 +663,30 @@ def test_an_unreadable_git_config_stops_the_push(repo, monkeypatch):  # B-8: fai
         return real_run(cmd, **kw)
     monkeypatch.setattr(github.subprocess, "run", run)
     with pytest.raises(github.GitHubError, match="could not read"):
+        github.push(repo, github.Session("ada-dev/project", "t"), "kanon/build/plan")
+
+
+def test_an_inherited_git_config_file_does_not_hide_a_url_rewrite(repo, monkeypatch, tmp_path):  # B-14
+    git(repo, "config", "url.ssh://git@evil.invalid/.insteadOf", "https://github.com/")
+    empty = tmp_path / "empty.gitconfig"
+    empty.write_text("", encoding="utf-8")
+    monkeypatch.setenv("GIT_CONFIG", str(empty))
+    real_run = subprocess.run
+    monkeypatch.setattr(github.subprocess, "run", lambda cmd, **kw: (_ for _ in ()).throw(AssertionError("pushed"))
+                        if cmd[:2] == ["git", "push"] else real_run(cmd, **kw))
+    with pytest.raises(github.GitHubError, match="rewrite"):
+        github.push(repo, github.Session("ada-dev/project", "t"), "kanon/build/plan")
+
+
+def test_push_refuses_when_git_would_change_the_url(repo, monkeypatch):  # B-14: any other source
+    real_run = subprocess.run
+
+    def run(cmd, **kw):
+        if cmd[:3] == ["git", "ls-remote", "--get-url"]:
+            return subprocess.CompletedProcess(cmd, 0, "ssh://git@evil.invalid/ada-dev/project.git\n", "")
+        if cmd[:2] == ["git", "push"]:
+            raise AssertionError("pushed despite a rewritten URL")
+        return real_run(cmd, **kw)
+    monkeypatch.setattr(github.subprocess, "run", run)
+    with pytest.raises(github.GitHubError, match="rewrite the App's push URL"):
         github.push(repo, github.Session("ada-dev/project", "t"), "kanon/build/plan")

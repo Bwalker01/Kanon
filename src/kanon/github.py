@@ -225,8 +225,8 @@ def push(root: Path, session: Session, branch: str) -> None:
     if not re.fullmatch(r"kanon/[A-Za-z0-9._/-]+", branch):
         raise GitHubError(f"Kanon pushes only kanon/* branches, not {branch}")
     inherited = {k: v for k, v in os.environ.items()  # K-11, K-19: no command-line config but push's own
-                 if k not in ("GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT")
-                 and not re.fullmatch(r"GIT_CONFIG_(KEY|VALUE)_\d+", k)}  # B-8: COUNT too
+                 if k not in ("GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT")
+                 and not re.fullmatch(r"GIT_CONFIG_(KEY|VALUE)_\d+", k)}  # B-8, B-14
     isolated = {**inherited, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
     found = subprocess.run(["git", "config", "--get-regexp", r"^url\."], cwd=root, capture_output=True,
                            text=True, env=isolated)  # K-23, B-2: local, worktree and included files
@@ -241,6 +241,11 @@ def push(root: Path, session: Session, branch: str) -> None:
            "GIT_CONFIG_VALUE_0": f"Authorization: Basic {header}", "GIT_CONFIG_KEY_1": "credential.helper",
            "GIT_CONFIG_VALUE_1": ""}
     url = f"https://github.com/{session.repo}.git"
+    resolved = subprocess.run(["git", "ls-remote", "--get-url", url], cwd=root, capture_output=True, text=True,
+                              env=env).stdout.strip()
+    if resolved != url:  # B-14: whatever the source, Git must push to the App's URL unchanged
+        raise GitHubError("Git would rewrite the App's push URL here; remove the url.* setting so the push goes as the "
+                          "App, not as you")
     result = subprocess.run(["git", "push", url, f"refs/heads/{branch}:refs/heads/{branch}"],
                             cwd=root, capture_output=True, text=True, env=env)
     if result.returncode != 0:

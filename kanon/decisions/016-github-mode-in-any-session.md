@@ -7,7 +7,7 @@ updated: 2026-11-25
 # ADR-016: GitHub Mode in Any Session
 
 > **Decision:** GitHub mode runs in any session where the Kanon App signs in, local or cloud. Replaces ADR-014's "Where it runs".
-> **Status:** Proposed; accepted by the owner's merge of the cloud session parity pull request (`kanon/work/2026-11-25-cloud-session-parity.md`).
+> **Status:** Proposed; accepted by the owner's merge of the cloud session parity pull request (`kanon/work/2026-11-25-cloud-session-parity.md`). Depends on ADR-014, still proposed.
 
 ## Context
 
@@ -31,4 +31,4 @@ updated: 2026-11-25
 
 - Every command in a session that holds `KANON_APP_KEY` can read the key and mint one-hour `contents: write` tokens for any branch the `main` ruleset does not protect. The ruleset (pull request with a code owner's review, required checks, no force push or deletion) limits what such a token can change on `main`.
 - Until Anthropic changes the proxy (owner actions A-1 in `kanon/work/2026-11-23-remote-session-limits.md` and `kanon/work/2026-11-25-cloud-session-parity.md`), cloud sessions push their branch through the harness and the person, or a session on the person's computer, runs `kanon github pr`.
-- No code change is needed in Kanon when the proxy allows the App: the fallback and checks already handle both cases.
+- Assessment, untested because no cloud sign-in has yet succeeded: no code change should be needed when the proxy allows the App, since the fallback and checks handle both cases.

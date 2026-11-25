@@ -30,6 +30,7 @@ updated: 2026-11-23
 
 ## Consequences
 
+- "Where it runs" is replaced by ADR-016 (GitHub mode in any session where the App signs in).
 - Pull request #4 (2026-11-23) was opened through the owner's account by a session started from `main`, before these protections reached it; they apply only where this branch is merged.
 
 - A session's clone and the cloud harness's own branch pushes still use the owner's connection.

@@ -83,7 +83,19 @@ Filled by CP-1 and step 6.
 | 2026-11-25 | Why is pushing from cloud sessions left to the owner's preference (A-2)? | Owner: "i want to work toward cloud sessions having all of the permissions and abilities that local ones do, just via the app as much as possible." Withdraw A-2; plan this work |
 | 2026-11-25 | Own branch, as part of Phase 1? | Owner: "begin a new branch and workflow to carry out those recommendations. this should be part of phase 1 completion." |
 
-## 3. Review
+## 3. Actions
+
+| ID | Action | Assignee | Blocks | Done |
+|---|---|---|---|---|
+| A-1 | Add the 401 to the report to Anthropic | Bwalker01 | | no |
+
+### A-1: Add the 401 to the Report to Anthropic
+
+1. In the Claude app, send feedback (`/feedback`, or the session menu's feedback option) from a cloud session that never printed environment values, as for A-1 of `2026-11-23-remote-session-limits.md`.
+2. Report that on 2026-11-25, besides the 403 on `GET /app`, the agent proxy turned a valid App JWT into a 401 "A JSON web token could not be decoded" on `GET /repos/{owner}/{repo}/installation`, so a GitHub App cannot sign in from a cloud session at all (section 4, Probe Report).
+3. Confirm: the feedback is sent; reply `done cloud-session-parity A-1`.
+
+## 4. Review
 
 | Round | Items | Reviewer | Verdict | Blocking | Outcome |
 |---|---|---|---|---|---|
@@ -91,12 +103,28 @@ Filled by CP-1 and step 6.
 | P2 | Plan fixes (3fc4ff2) | Kritos (`kritos-reviewer` agent) | correct | K-11 to K-13 | K-11: probe (f) records the URL Git uses and `push` drops command-line Git config. K-12: step (a) reports yes or no, never script text. K-13: `kanon github pr` does the first push, and the second session runs the plan-branch code and shows the fallback. Non-blocking K-14 to K-18 applied; probe steps moved to 1.1.1. |
 | P3 | Plan fixes (98bbdcf) | Kritos (`kritos-reviewer` agent) | correct | K-19 | Round limit reached. K-19: `push` keeps its own `GIT_CONFIG_COUNT` pairs and drops only `GIT_CONFIG_PARAMETERS` and inherited pairs. Non-blocking K-20 (push URL from `git push --dry-run`), K-21 (Actions section), K-22 (step 5 push authorised) and K-23 (`--includes`) applied. These fixes were not independently reviewed: owner decides between approving the plan and a round P4.. Owner reviewed 2026-11-25 |
 
-## 4. Decision
+### Probe Report (Plan Section 1.4)
+
+Recorded here because the approved Plan, which holds section 1.4, is hashed.
+
+CP-1 ran on 2026-11-25 in a cloud session the owner started on the "Kanon" environment, on `main` at 2b586b3; the owner pasted its report into chat. A first session started by the assistant (`create_session`) ran nothing: it treated a request relayed from another session as not the owner's approval and waited for the owner.
+
+- **(a) Install:** Current. `stale_install` returned None; `kanon` at `/root/.local/bin/kanon`. Setup script installs `kanon` from the checkout: yes; editable: no. No credential-like line.
+- **(b) Check:** Refused. `GitHub GET /app: 403 Access to this GitHub API path is not permitted through this proxy.`
+- **(c) Sign-in calls:** No token. `GET /app`: 403, proxy message as in (b). `GET /repos/Bwalker01/Kanon/installation`: 401 "A JSON web token could not be decoded". The token call was not made. The same JWT code signs in from the owner's computer (`kanon github check`, 2026-11-25), so the proxy changing or replacing the `Authorization` header is the likely cause (assessment, untested).
+- **(d) Reads:** Not run. No token
+- **(e) Harness push:** Allowed. `kanon/cloud-session-parity/probe` created over `https://github.com`, without the harness asking first. F-3 no longer holds (2026-11-25).
+- **(f) App push:** Not run. No token
+- **Cleanup:** Done. The probe session's remote delete failed ("the remote end hung up unexpectedly") and was not retried. The assistant deleted the branch as the App from the owner's computer after confirming it pointed at the probe commit 622d994; a second read returned 404.
+
+**Effect on the plan.** CP-2 keeps the `GET /app` fallback and the `push` fix and adds no `installation_id`, since the token call also needs the JWT (CP-2's stated limit). Its fallback is followed by a clear message when the proxy then rejects the JWT. App sign-in from cloud sessions stays with Anthropic: A-1 of the remote-session-limits file is reported, and the 401 is new evidence for that report (owner action A-1, section 3). CP-3's setup script is not editable, so its proposal applies.
+
+## 5. Decision
 
 | Item | Decision | Date | Basis |
 |---|---|---|---|
 | Plan | Approved | 2026-11-25 | Owner in chat: "I approve the cloud session parity plan". Transcribed by the assistant for Bwalker01; commit `6206e82`; material: plan; sha256:afa1bc305b3e2f45886f1ac6fb4d636c875dd83118e4830bd17355d8d7815f14 |
 
-## 5. Cost
+## 6. Cost
 
 Recorded when work starts.

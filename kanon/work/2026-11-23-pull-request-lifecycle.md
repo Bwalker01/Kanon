@@ -1,7 +1,7 @@
 ---
 type: work
 status: complete
-updated: 2026-11-24
+updated: 2026-11-25
 ---
 
 # Pull Request Lifecycle
@@ -53,7 +53,7 @@ updated: 2026-11-24
 
 | ID | Action | Assignee | Blocks | Done |
 |---|---|---|---|---|
-| A-1 | Require both matrix test jobs to pass before merging into `main` | Bwalker01 | | no |
+| A-1 | Require both matrix test jobs to pass before merging into `main` | Bwalker01 | | yes |
 
 ### A-1: Required Checks
 

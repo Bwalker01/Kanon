@@ -1,7 +1,7 @@
 ---
 type: work
 status: complete
-updated: 2026-11-24
+updated: 2026-11-25
 ---
 
 # Remote Session Limits
@@ -63,7 +63,7 @@ Out of scope: the Desk, which a cloud session can send to the owner as a file (d
 
 | ID | Action | Assignee | Blocks | Done |
 |---|---|---|---|---|
-| A-1 | Report the GitHub App path refusal to Anthropic | Bwalker01 | | no |
+| A-1 | Report the GitHub App path refusal to Anthropic | Bwalker01 | | yes |
 | A-2 | Give standing permission to push `kanon/*` branches | Bwalker01 | | no |
 
 ### A-1: Report the Proxy Refusal

@@ -1,14 +1,14 @@
 ---
 type: work
-status: awaiting-approval
-updated: 2026-11-24
+status: complete
+updated: 2026-11-25
 ---
 
 # Kanon Questions
 
 > **Summary:** P1-08, second requirement: a read-only `kanon questions` command that lists the questions
 > recorded in work files, unanswered ones first, built after `kanon status` and compared with it.
-> **Decision needed:** Review and merge the App's pull request for `kanon/kanon-questions/plan`, after the `kanon status` one; the merge is the approval. KQ-1 passed Kritos in round R1.
+> **Decision:** Approved by Bwalker01's merge of pull request #10 (513dccc) on 2026-11-24. Complete.
 
 ## 1. Plan
 

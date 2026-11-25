@@ -99,8 +99,8 @@ Filled by CP-1 and step 6.
 ### A-2: Editable Install in the Cloud Setup Script
 
 1. Either start a cloud session on the "Kanon" environment and ask it: "Propose with update_environment changing the setup script's `uv tool install` line for kanon to `uv tool install --editable .`, keeping every other line"; then approve the app's prompt after reading the script it shows. Or open the "Kanon" environment's settings in the Claude app and make that change yourself.
-2. Start a new cloud session on the environment and ask it to run `uv run python -c "from pathlib import Path; from kanon import sync; print(sync.stale_install(Path('.')))"` after editing any file under `src/kanon`.
-3. Confirm: it prints `None` (CP-1 (a) found the install was not editable); reply `done cloud-session-parity A-2` with the output.
+2. Start a new cloud session on the environment and ask it to: add a blank line to the end of `src/kanon/__init__.py`; run `kanon verify` with the installed tool on PATH, not `uv run`; then undo the edit with `git checkout -- src/kanon`.
+3. Confirm: `kanon verify` prints no `note:` line about the installed kanon (CP-3 prints one when the install is a copy); reply `done cloud-session-parity A-2` with the output. `uv run` cannot show this, since it always uses the project's editable install (Kritos R1, B-1).
 
 ## 4. Review
 
@@ -109,14 +109,15 @@ Filled by CP-1 and step 6.
 | P1 | Plan (20186ed) | Kritos (`kritos-reviewer` agent) | correct | K-1 to K-4 | K-1: remote-session-limits findings left unchanged; only its Actions change. K-2: CP-5 adds ADR-016 and the rule 14 update; step 7 names who runs `kanon github pr` and where. K-3: `get_environment` returns no values; probe (f) tests the App's own push. K-4: refusal defined; behaviour without the installation record stated; acceptance row for the setup-script proposal. Non-blocking K-5 to K-10 applied. |
 | P2 | Plan fixes (3fc4ff2) | Kritos (`kritos-reviewer` agent) | correct | K-11 to K-13 | K-11: probe (f) records the URL Git uses and `push` drops command-line Git config. K-12: step (a) reports yes or no, never script text. K-13: `kanon github pr` does the first push, and the second session runs the plan-branch code and shows the fallback. Non-blocking K-14 to K-18 applied; probe steps moved to 1.1.1. |
 | P3 | Plan fixes (98bbdcf) | Kritos (`kritos-reviewer` agent) | correct | K-19 | Round limit reached. K-19: `push` keeps its own `GIT_CONFIG_COUNT` pairs and drops only `GIT_CONFIG_PARAMETERS` and inherited pairs. Non-blocking K-20 (push URL from `git push --dry-run`), K-21 (Actions section), K-22 (step 5 push authorised) and K-23 (`--includes`) applied. These fixes were not independently reviewed: owner decides between approving the plan and a round P4.. Owner reviewed 2026-11-25 |
+| R1 | CP-2 (8cda0c3), CP-3 (b1d54ba), CP-4 (afaf9ad), CP-5 (2703600), the CP-1 record (6cbb1e1), A-2 (12f5bbd) and the Phase 1 records commit 5f1dc7b | Kritos (`kritos-reviewer` agent) | correct | B-1 | 639 passed, 2 skipped on the three items merged into the plan branch; every change makes a test fail when removed. B-1: A-2's check used `uv run`, which cannot see the tool install; replaced with the installed `kanon verify`. Non-blocking B-2 (worktree config bypassed the URL check; push now checks with its own environment, 20c27f4), B-3 (pasted report noted), B-4 (A-2 withdrawal reason labelled), B-5 (ADR-016 assessment and ADR-014 pointer, bb62a03) applied. B-6: CP-4 and the A-2 action were committed on the plan branch, since `kanon branch merge` refuses item branches that change work files. B-7: the merge of pull request #6 (246db8d) carries the name `kanon-agent[bot]` with the owner's email; no change. |
 
 ### Probe Report (Plan Section 1.4)
 
-Recorded here because the approved Plan, which holds section 1.4, is hashed.
+Recorded here because the approved Plan, which holds section 1.4, is hashed. Acceptance row 1 was checked only against the owner's pasted report: no transcript of the owner's session is readable here, and the owner accepts that with the result (Kritos R1, B-3). Step 6 uses A-2's method (the installed `kanon verify` shows no note) in place of `stale_install` under `uv run`.
 
 CP-1 ran on 2026-11-25 in a cloud session the owner started on the "Kanon" environment, on `main` at 2b586b3; the owner pasted its report into chat. A first session started by the assistant (`create_session`) ran nothing: it treated a request relayed from another session as not the owner's approval and waited for the owner.
 
-- **(a) Install:** Current. `stale_install` returned None; `kanon` at `/root/.local/bin/kanon`. Setup script installs `kanon` from the checkout: yes; editable: no. No credential-like line.
+- **(a) Install:** Install found; staleness not tested. `stale_install` returned None, but under `uv run`, which uses the project's editable install, so it says nothing about the tool install (Kritos R1, B-1); `kanon` at `/root/.local/bin/kanon`. Setup script installs `kanon` from the checkout: yes; editable: no. No credential-like line.
 - **(b) Check:** Refused. `GitHub GET /app: 403 Access to this GitHub API path is not permitted through this proxy.`
 - **(c) Sign-in calls:** No token. `GET /app`: 403, proxy message as in (b). `GET /repos/Bwalker01/Kanon/installation`: 401 "A JSON web token could not be decoded". The token call was not made. The same JWT code signs in from the owner's computer (`kanon github check`, 2026-11-25), so the proxy changing or replacing the `Authorization` header is the likely cause (assessment, untested).
 - **(d) Reads:** Not run. No token

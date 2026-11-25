@@ -71,7 +71,7 @@ Out of scope: the Desk, which a cloud session can send to the owner as a file (d
 2. Report that the cloud agent proxy refused `GET /app` on api.github.com ("Access to this GitHub API path is not permitted through this proxy"), and that GitHub App sign-in also needs `GET /repos/{owner}/{repo}/installation` and `POST /app/installations/{id}/access_tokens` (not tested).
 3. Confirm: the feedback is sent. Follow-up, not part of this action: a later cloud session's `kanon github check` signs in.
 
-**A-2 withdrawn (2026-11-25):** the owner chose not to grant permissions through the profile; the push question moved to `kanon/work/2026-11-25-cloud-session-parity.md`, whose probe found harness pushes of `kanon/*` branches allowed without asking. F-3's mention of A-2 is withdrawn there.
+**A-2 withdrawn (2026-11-25):** withdrawn with the owner's approval of the cloud session parity plan (the creator's reading of the owner's goal: no permission is granted through the profile); the push question moved to `kanon/work/2026-11-25-cloud-session-parity.md`, whose probe found harness pushes of `kanon/*` branches allowed without asking. F-3's mention of A-2 is withdrawn there.
 
 ## 4. Review
 

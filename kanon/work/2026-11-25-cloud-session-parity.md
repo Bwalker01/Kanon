@@ -14,8 +14,8 @@ updated: 2026-11-25
 
 | Field | Value |
 |---|---|
-| Output | A probe report in section 1.4; App sign-in fallback in `src/kanon/github.py` with tests; a stale-install note in `kanon verify`; updated findings in `kanon/work/2026-11-23-remote-session-limits.md` |
-| Inputs | Findings F-1, F-3, F-5 and F-6 and action A-2 of `kanon/work/2026-11-23-remote-session-limits.md`; ADR-014; `github.sign_in` (`src/kanon/github.py:149`); `sync.stale_install` (`src/kanon/sync.py:103`); the owner's goal in chat on 2026-11-25 (section 2) |
+| Output | A probe report in section 1.4; App sign-in fallback in `src/kanon/github.py` with tests; a stale-install note in `kanon verify`; ADR-016 and a rule 14 update in `src/kanon/templates/rules-kanon.md`; A-2 removed from `kanon/work/2026-11-23-remote-session-limits.md` |
+| Inputs | Findings F-1, F-3, F-4, F-5 and F-6 and action A-2 of `kanon/work/2026-11-23-remote-session-limits.md`; ADR-014 and ADR-015; `call`, `sign_in`, `check` and `push` in `src/kanon/github.py`; `stale_install` in `src/kanon/sync.py`; the owner's goal in chat on 2026-11-25 (section 2) |
 | Acceptance | See 1.2 |
 | Creator | Claude (assistant) |
 | Reviewer | Kritos (independent) |
@@ -25,25 +25,29 @@ updated: 2026-11-25
 | Part | Choice |
 |---|---|
 | Goal | Cloud sessions can do what local ones do, using the Kanon App rather than the owner's login. The owner's profile is not used to grant permissions. |
-| A-2 | Withdrawn. Push policy is already project policy (rule 14: push to the work's branch once every review has passed); a profile preference only restated it. Whether the cloud harness still restricts pushes is tested in CP-1. |
-| CP-1 probe | A cloud session on the "Kanon" environment (`create_session`, default branch `main`, no repository edits) runs, and returns as its final message: (a) `kanon --version` against `pyproject.toml` and its own setup script, read with `get_environment`; (b) `kanon github check`; (c) with a JWT from `kanon.github.make_jwt`, the status of `GET /app`, `GET /repos/Bwalker01/Kanon/installation` and `POST /app/installations/<id>/access_tokens`; (d) with a token from (c), `GET` of open pull requests and of check runs on `main`; (e) a push of an empty commit on `kanon/cloud-session-parity/probe`, whether the harness asked first, then deletion of that remote branch by the probe session. Key values and tokens are never printed; only HTTP status codes and proxy messages are reported. |
-| CP-2 sign-in | `sign_in` no longer needs `GET /app`: on a refusal it builds the App record from `[github] app_id` and `app_slug` in `kanon/kanon.toml`. If CP-1 shows `GET /repos/.../installation` refused and the token call allowed, an optional `installation_id` in `[github]` (written by the owner, never by an agent) skips that call too. If CP-1 shows the token call refused, CP-2 is limited to the `GET /app` fallback and F-1 stays with Anthropic (A-1 of `2026-11-23-remote-session-limits.md`, reported). |
-| CP-3 stale install | `kanon verify`, in Kanon's own repository only, prints a note (not a failure) when `sync.stale_install` finds the installed `kanon` older than the checkout, naming the refresh command. Closes the last open part of F-6. If CP-1 (a) shows the setup script does not install `kanon` from the checkout, the assistant in the cloud session proposes the change with `update_environment`, which the owner approves in the app's prompt. |
-| CP-4 records | `2026-11-23-remote-session-limits.md`: A-2 removed with a note that it moved here; F-1, F-3, F-5 and F-6 updated with CP-1 results and dated. |
-| Branches | Plan branch `kanon/cloud-session-parity/plan`, cut from `kanon/phase-1-records` (5f1dc7b), so the Phase 1 records travel with it. Items `CP-2`, `CP-3`, `CP-4` on `kanon/cloud-session-parity/<item>`, merged after review. CP-1 produces no code. |
-| Sequence | 1. Kritos passes the plan. 2. The owner approves it. 3. CP-1 runs; its report goes into 1.4 and may narrow CP-2 as stated. 4. CP-2 and CP-3 built, reviewed by Kritos, merged. 5. CP-4 recorded. 6. Once every review has passed, the plan branch is pushed (rule 14) and a second cloud session, on that branch, reruns CP-1 (b) and (c). 7. The App opens the pull request (`kanon github pr`), notes and ready; the owner merges. |
+| A-2 | Withdrawn by the owner's choice not to grant permissions through the profile (section 2). CP-1 (e) tests whether the cloud harness still asks before pushing a `kanon/*` branch. |
+| CP-1 probe | A cloud session on the "Kanon" environment (`create_session`, default branch `main`, no repository edits) runs the steps below and returns the results as its final message. (a) `kanon --version` against `pyproject.toml`; the setup script from `get_environment`, which returns variable names and never their values (its tool description); no variable value is requested or quoted. (b) `kanon github check`. (c) With a JWT from `kanon.github.make_jwt`, the HTTP status and message of `GET /app`, `GET /repos/Bwalker01/Kanon/installation` and `POST /app/installations/<id>/access_tokens`. (d) With a token from (c), `GET` of open pull requests and of check runs on `main`. (e) A harness `git push` of an empty commit to `kanon/cloud-session-parity/probe`, which uses the owner's connection (F-4), and whether the harness asked first. (f) With a token from (c), `kanon.github.push` of the same commit to `kanon/cloud-session-parity/probe-app`, the App's own path to `https://github.com`. Rules: key values and tokens are never printed; no proxy refusal is retried or worked around; the session deletes only the two probe branches it created, by name, and reports each deletion. The owner's approval of this plan authorises these two probe pushes as the only pushes before review. |
+| CP-2 sign-in | `GitHubError` gains the HTTP status. A proxy refusal is a 403 whose message contains "not permitted through this proxy". On that refusal of `GET /app`, `sign_in` builds the App record from `[github] app_id` and `app_slug` in `kanon/kanon.toml`, and `check` prints that the record came from `kanon.toml` because GitHub refused `GET /app`. Any other error still raises. If CP-1 shows `GET /repos/.../installation` refused and the token call allowed, an optional `installation_id` in `[github]` (written by the owner, never by an agent) replaces that call: the token request then asks for every Kanon permission, and `check` reports the permissions the token was granted, says the installation's full permissions are unavailable, and skips the Administration and "Other permissions" lines. If CP-1 shows the token call refused, CP-2 is limited to the `GET /app` fallback and F-1 stays with Anthropic (A-1 of the remote-session-limits file, reported). |
+| CP-3 stale install | `kanon verify`, in Kanon's own repository only, prints a note (exit code unchanged) when `sync.stale_install` finds the installed `kanon` older than the checkout, naming the refresh command. This narrows F-6; `kanon sync` still writes from a stale install. If CP-1 (a) shows the setup script does not install `kanon` from the checkout, a cloud session proposes `uv tool install --editable .` in the setup script with `update_environment`, which the owner approves in the app's prompt; an editable install keeps the command current, so `stale_install` returns nothing. |
+| CP-4 records | In `2026-11-23-remote-session-limits.md` only the Actions section changes: A-2 and its steps are removed and a note names this file. Its Plan and Review sections are hashed by the result approval (`src/kanon/approve.py`, `material`), so its findings are not edited; the CP-1 results are recorded in section 1.4 here. Kritos also reviews the Phase 1 records commit 5f1dc7b with this item. |
+| CP-5 decision | ADR-016 replaces ADR-014's "Where it runs": GitHub mode runs in any session where the App signs in, local or cloud. Rule 14 in `src/kanon/templates/rules-kanon.md` is updated to match: the assistant opens pull requests only with `kanon github pr`, as drafts (ADR-015), from any such session; `kanon sync` regenerates `.claude/rules/kanon.md`. The owner accepts ADR-016 with the result. |
+| Branches | Plan branch `kanon/cloud-session-parity/plan`, cut from `kanon/phase-1-records` (5f1dc7b). Items `CP-2` to `CP-5` on `kanon/cloud-session-parity/<item>`, merged after review. CP-1 produces no code. |
+| Sequence | 1. Kritos passes the plan. 2. The owner approves it. 3. CP-1 runs; its report goes into 1.4 and may narrow CP-2 as stated. 4. CP-2, CP-3, CP-4 and CP-5 built, reviewed by Kritos and merged. 5. Once every review has passed, the plan branch is pushed (rule 14); a second cloud session on that branch reruns CP-1 (b) and (c), and its output goes into 1.4. 6. Kritos reviews that addition. 7. The assistant, in whichever session the App signs in (this local session at least), runs `kanon github pr cloud-session-parity`, which opens a draft and writes "Approved on merge of pull request #N", then `kanon github notes cloud-session-parity <notes file>` and `kanon github ready cloud-session-parity`. 8. The owner merges; the merge approves the result and ADR-016. |
 | Out of scope | Changing Anthropic's proxy policy; the GitHub connector (stays denied, Q-1); connecting the owner's computer (Q-2). |
 
 ### 1.2 Acceptance
 
 | Check | Confirmed by |
 |---|---|
-| CP-1 report holds results (a) to (e), each with a status code or observed output, and no secret values | Section 1.4; Kritos reads it against the cloud session's transcript |
-| A refused `GET /app` no longer stops sign-in when `app_id` and `app_slug` are set; other errors still raise | Tests with `call` patched |
-| `installation_id`, if added, is read only from `kanon.toml` and an invalid value fails with a message | Tests (only if CP-1 calls for it) |
+| CP-1 report holds results (a) to (f), each with a status code or observed output, and no secret values; both probe branches are deleted | Section 1.4; Kritos reads it against the cloud session's transcript (`list_events`) |
+| A proxy refusal of `GET /app` no longer stops sign-in when `app_id` and `app_slug` are set; a 403 without the proxy message, a 404 and a network error still raise | Tests with `call` patched |
+| `check` names `kanon.toml` as the App record's source after the fallback | Test |
+| If `installation_id` is used: read only from `kanon.toml`; an invalid value fails with a message; the token request and `check` output behave as stated in CP-2 | Tests (only if CP-1 calls for it) |
 | `kanon verify` prints the stale-install note in Kanon's repository and nothing elsewhere; exit code unchanged | Tests |
-| After step 6, `kanon github check` in a cloud session either signs in, or fails at a call recorded in 1.4 as refused by the proxy | The second session's output in 1.4 |
-| `2026-11-23-remote-session-limits.md` no longer lists A-2 and its findings carry the CP-1 dates | `kanon verify`; Kritos |
+| If the setup script needs it: the proposal is made, the owner approves the prompt, and a new cloud session's `kanon --version` matches `pyproject.toml` | Section 1.4 |
+| After step 5, `kanon github check` in a cloud session either signs in, or fails at a call recorded in 1.4 as refused by the proxy | Section 1.4 |
+| `2026-11-23-remote-session-limits.md` no longer lists A-2, and its result approval still verifies | `kanon verify` |
+| ADR-016 follows the decision record layout; rule 14 in the template and in `.claude/rules/kanon.md` match it | `kanon verify`; Kritos |
 | `uv run pytest -q` and `uv run kanon verify` pass | Command output |
 
 ### 1.3 Work Items
@@ -51,13 +55,14 @@ updated: 2026-11-25
 | ID | Item | Delivers |
 |---|---|---|
 | CP-1 | Cloud probe | Report in 1.4 |
-| CP-2 | App sign-in fallback | `github.sign_in` change, tests |
+| CP-2 | App sign-in fallback | `github.py` changes, tests |
 | CP-3 | Stale-install note | `verify` note, tests, setup-script proposal if needed |
-| CP-4 | Records | Updated remote-session-limits file |
+| CP-4 | Records | Remote-session-limits Actions; review of 5f1dc7b |
+| CP-5 | Decision | ADR-016, rule 14 template, regenerated rules |
 
 ### 1.4 Probe Report
 
-Filled by CP-1.
+Filled by CP-1 and step 5.
 
 ## 2. Questions
 
@@ -68,7 +73,9 @@ Filled by CP-1.
 
 ## 3. Review
 
-Not yet reviewed.
+| Round | Items | Reviewer | Verdict | Blocking | Outcome |
+|---|---|---|---|---|---|
+| P1 | Plan (20186ed) | Kritos (`kritos-reviewer` agent) | correct | K-1 to K-4 | K-1: remote-session-limits findings left unchanged; only its Actions change. K-2: CP-5 adds ADR-016 and the rule 14 update; step 7 names who runs `kanon github pr` and where. K-3: `get_environment` returns no values; probe (f) tests the App's own push. K-4: refusal defined; behaviour without the installation record stated; acceptance row for the setup-script proposal. Non-blocking K-5 to K-10 applied. |
 
 ## 4. Decision
 

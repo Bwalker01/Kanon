@@ -1,7 +1,7 @@
 ---
 type: decision
 status: proposed
-updated: 2026-11-23
+updated: 2026-11-25
 ---
 
 # ADR-014: GitHub App Identity

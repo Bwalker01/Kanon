@@ -1,6 +1,6 @@
 ---
 type: work
-status: awaiting-approval
+status: in-progress
 updated: 2026-11-29
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-11-29
 
 > **Summary:** `kanon verify` reads a work file's history from `HEAD` only, so during an unfinished merge a work file new on the
 > other branch looks as if its plan was never committed alone, and the pre-commit hook refuses the merge commit. The fix reads `MERGE_HEAD` too.
-> **Decision needed:** Approve the plan (`kanon approve verify-merge-history --plan` or a reply). Kritos passed it; its non-blocking findings were folded in.
+> **Decision needed:** None. Plan approved by Bwalker01 on 2026-11-29.
 
 ## 1. Plan
 
@@ -68,7 +68,9 @@ updated: 2026-11-29
 
 ## 4. Decision
 
-Pending.
+| Item | Decision | Date | Basis |
+|---|---|---|---|
+| Plan | Approved | 2026-11-29 | Owner in chat: "plan approved". Transcribed by the assistant for Bwalker01; commit `f2015bc`; material: plan; sha256:2a7dcb358ab0db15660f69117ebd72bc5f00bfa6dbc6fc458b9f8eb4f7f07f9a |
 
 ## 5. Cost
 

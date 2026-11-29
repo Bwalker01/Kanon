@@ -65,6 +65,13 @@ updated: 2026-11-29
 | Round | Items | Reviewer | Verdict | Blocking | Outcome |
 |---|---|---|---|---|---|
 | P1 | Plan (a9f5839) | Kritos (`kritos-reviewer` agent) | pass | None | Cause confirmed by reproducing the blocked merge; `HEAD MERGE_HEAD` clears it. Non-blocking M-1 (`merged_pull_requests` has the same defect), M-2 (rename limit stated as an assessment), M-3 (every head of `MERGE_HEAD` read) and M-4 (more tests) applied to the plan. |
+| R1 | VM-1 (7c1f8ea) | Kritos (`kritos-reviewer` agent) | pass | None | Acceptance rows 1 to 7 met; mutation runs confirm rows 1, 3, 4 and 5 fail without the change. Non-blocking: M-5 recorded below as a known limit; M-6 (tests are in `tests/test_verify_merge.py`, not `tests/test_verify.py` as the Output row says), M-7 (row 4 is tested through `merged_pull_requests`, one level below `kanon verify`) and M-8 (the revision list is built in two places) recorded, no change. |
+
+### Known Limit (M-5)
+
+- `git log --follow` applies copy detection, so a new work file that is mostly template text can be followed into an older, similar work file, and `history_of` then includes that file's versions (Kritos probe, R1: `C087 a.md b.md`).
+- `_plan_committed_alone` can then judge the new file on the other file's first filled-plan version; this predates VM-1, since the `HEAD`-only command did the same.
+- Assessment: low risk in practice, since a work file's first commit normally holds a filled, distinctive Plan. A follow-up is proposed: stop following at a copy (`C`) entry.
 
 ## 4. Decision
 
@@ -74,4 +81,8 @@ updated: 2026-11-29
 
 ## 5. Cost
 
-Recorded when work starts.
+Window: `kanon usage --since a9f5839` (the plan commit), read 2026-11-29.
+
+| Step | Output (main) | Output (subagents) | Cache writes | Cache reads | Estimated cost |
+|---|---|---|---|---|---|
+| Plan, P1, VM-1 build and R1 | 14,856 | 21,655 | 104,000 | 5,122,670 | not yet calculated (Claude Code has not updated its estimate) |

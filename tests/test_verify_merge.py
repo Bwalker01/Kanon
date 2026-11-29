@@ -98,3 +98,48 @@ def test_without_a_merge_the_history_is_unchanged(repo):  # noqa: F811, M-4
     assert kv.merge_heads(repo) == []
     log = run(repo, "log", "--follow", "--format=%H", "--", "kanon/work/2026-11-16-example.md").stdout.split()
     assert [v.commit for v in kv.history_of(repo, "kanon/work/2026-11-16-example.md")] == list(reversed(log))
+
+
+# VF-1: `history_of` stops at a copy entry (verify-follow-copies, M-5).
+COPY = "kanon/work/2026-11-29-copy.md"
+TEMPLATE = BASE_PLAN.replace("# Example Work", "# Copy Work").replace("| Output | A file |", "| Output | |").replace(
+    "| Creator | Builder |", "| Creator | |")
+COPY_REVIEWED = BASE_REVIEWED.replace("# Example Work", "# Copy Work")
+
+
+def add_template_then_review(repo):
+    """A short template-like work file next to the fixture's similar one; plan and review then committed together."""
+    (repo / COPY).write_text(TEMPLATE, encoding="utf-8")
+    commit(repo, "template")
+    (repo / COPY).write_text(COPY_REVIEWED, encoding="utf-8")
+    commit(repo, "plan and review together")
+
+
+def test_a_template_like_work_file_is_judged_on_its_own_history(repo):  # noqa: F811
+    add_template_then_review(repo)
+    raw = run(repo, "log", "--follow", "--name-status", "--format=", "--", COPY).stdout
+    assert any(line.startswith("C") for line in raw.splitlines()), raw  # Git does take it for a copy (C-3)
+    versions = kv.history_of(repo, COPY)
+    created = run(repo, "log", "--diff-filter=A", "--format=%H", "--", COPY).stdout.split()
+    assert [v.text for v in versions] == [TEMPLATE, COPY_REVIEWED]
+    assert versions[0].commit == created[0]
+    assert loop_findings(repo, COPY)
+
+
+def test_a_work_file_copied_on_the_other_side_has_its_own_history_during_the_merge(repo):  # noqa: F811, C-2
+    conflicting_merge(repo, lambda: add_template_then_review(repo))
+    assert kv.merge_heads(repo)
+    assert [v.text for v in kv.history_of(repo, COPY)] == [TEMPLATE, COPY_REVIEWED]
+    assert loop_findings(repo, COPY)
+
+
+def test_a_renamed_work_file_keeps_its_versions_before_the_rename(repo):  # noqa: F811
+    (repo / OTHER).write_text(PLAN_ONLY, encoding="utf-8")
+    commit(repo, "plan alone")
+    (repo / OTHER).write_text(REVIEWED, encoding="utf-8")
+    commit(repo, "review")
+    renamed = "kanon/work/2026-11-29-renamed.md"
+    git(repo, "mv", OTHER, renamed)
+    commit(repo, "rename")
+    assert [v.text for v in kv.history_of(repo, renamed)] == [PLAN_ONLY, REVIEWED, REVIEWED]
+    assert not loop_findings(repo, renamed)

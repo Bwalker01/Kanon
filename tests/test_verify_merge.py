@@ -126,8 +126,16 @@ def test_a_template_like_work_file_is_judged_on_its_own_history(repo):  # noqa: 
     assert loop_findings(repo, COPY)
 
 
-def test_a_work_file_copied_on_the_other_side_has_its_own_history_during_the_merge(repo):  # noqa: F811, C-2
-    conflicting_merge(repo, lambda: add_template_then_review(repo))
+def test_a_work_file_copied_on_the_other_side_has_its_own_history_during_the_merge(repo):  # noqa: F811, C-2, D-1
+    source = "kanon/work/2026-11-29-source.md"
+
+    def side():
+        # The copy source exists only on `side`, where `--follow` over both heads goes past the copy entry.
+        (repo / source).write_text(BASE_PLAN.replace("# Example Work", "# Copy Work"), encoding="utf-8")
+        commit(repo, "source plan alone")
+        add_template_then_review(repo)
+
+    conflicting_merge(repo, side)
     assert kv.merge_heads(repo)
     assert [v.text for v in kv.history_of(repo, COPY)] == [TEMPLATE, COPY_REVIEWED]
     assert loop_findings(repo, COPY)

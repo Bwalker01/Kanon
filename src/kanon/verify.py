@@ -264,7 +264,8 @@ def history_of(root: Path, rel: str) -> list[Version]:
     Git's copy detection under `--follow` can take a new, template-like work file for a copy of an older
     one, so the log is cut at the copy entry and the file is judged on its own versions
     (verify-follow-copies, M-5). Limit: a rename that leaves a similar file at the old path reads as a
-    copy, and the history before it is lost (C-1).
+    copy, and the history before it is lost (C-1); so is the history of a path deleted and later
+    recreated as a copy, on either side of a merge (D-3).
     """
     heads = merge_heads(root)
     revisions = ["HEAD", *heads] if heads else []
@@ -285,7 +286,7 @@ def history_of(root: Path, rel: str) -> list[Version]:
     return versions
 
 
-def _claude_markdown(root: Path, generated) -> list[Path]:
+def _claude_markdown(root: Path, generated: list[str]) -> list[Path]:
     """Markdown files under `.claude/` that belong to the project (verify-follow-copies, VF-2).
 
     Folders holding their own `.git` entry (worktrees, nested clones) are not walked (C-8). Files Git
@@ -298,7 +299,7 @@ def _claude_markdown(root: Path, generated) -> list[Path]:
     found = []
     for folder, dirs, files in os.walk(base):
         dirs[:] = [d for d in dirs if not (Path(folder) / d / ".git").exists()]
-        found += [Path(folder) / f for f in files if f.endswith(".md")]
+        found += [Path(folder) / f for f in files if f.lower().endswith(".md")]  # as rglob on Windows (D-2)
     rels = [p.relative_to(root).as_posix() for p in found]
     ignored: set[str] = set()
     if rels:

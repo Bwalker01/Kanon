@@ -81,6 +81,8 @@ updated: 2026-11-29
 |---|---|---|---|---|---|
 | P1 | Plan (e6fb337) | Kritos (`kritos-reviewer` agent) | pass | None | Cause and fix confirmed by probes, including copy then rename and an unfinished merge. Non-blocking C-1 (a rename leaving a copy at the old path reads as `C100`; recorded as a known limit), C-2 (merge test), C-3 (assert the `C` entry in the test), C-4 (merged acceptance rows) and C-5 (`UNIQUE` padding and the raw-log test noted) applied to the plan. |
 | P2 | Plan revision (3d86d38) | Kritos (`kritos-reviewer` agent) | pass | None | VF-2 cause and fix confirmed by probes (`check-ignore` exit codes, nested repository, tracked files in ignored folders). Non-blocking C-6 (`-z`, UTF-8), C-7 (missing `git` unchanged), C-9 (global excludes named), C-10 (more tests) applied; C-8 and C-11 (prune nested checkouts) applied subject to the owner's answer (section 2). |
+| R1 | VF-1 and VF-2 (9ae9330) | Kritos (`kritos-reviewer` agent) | pass | None | Acceptance rows met; with the old `verify.py` four new tests fail. Non-blocking D-1 (the merge copy test also passed on the old code; the copy source moved onto the side branch), D-2 (`.MD` files), D-3 (a path deleted and later recreated as a copy loses its earlier history; recorded as a known limit in the `history_of` docstring and here, outside the approved plan) and D-4 (type hint) applied in cf9ece4. |
+| R2 | R1 fixes (cf9ece4) | Kritos (`kritos-reviewer` agent) | pass | None | D-1 to D-4 confirmed; the revised merge test fails on the old code. Non-blocking D-5 (comment wording) and D-6 (record R1, R2 and D-3 here) applied. |
 
 ## 4. Decision
 
@@ -90,4 +92,8 @@ updated: 2026-11-29
 
 ## 5. Cost
 
-Recorded when work starts.
+Window: `kanon usage --since e6fb337` (the plan commit), read 2026-11-29.
+
+| Step | Output (main) | Output (subagents) | Cache writes | Cache reads | Estimated cost |
+|---|---|---|---|---|---|
+| Plan, P1, P2, VF-1, VF-2, R1 and R2 | 29,102 | 34,543 | 290,991 | 5,329,533 | $2.56 so far (Claude Code estimate, incomplete) |

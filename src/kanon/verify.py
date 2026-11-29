@@ -299,7 +299,7 @@ def _claude_markdown(root: Path, generated: list[str]) -> list[Path]:
     found = []
     for folder, dirs, files in os.walk(base):
         dirs[:] = [d for d in dirs if not (Path(folder) / d / ".git").exists()]
-        found += [Path(folder) / f for f in files if f.lower().endswith(".md")]  # as rglob on Windows (D-2)
+        found += [Path(folder) / f for f in files if f.lower().endswith(".md")]  # case-insensitive on every platform (D-2, D-5)
     rels = [p.relative_to(root).as_posix() for p in found]
     ignored: set[str] = set()
     if rels:

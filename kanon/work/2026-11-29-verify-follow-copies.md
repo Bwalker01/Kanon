@@ -1,26 +1,26 @@
 ---
 type: work
-status: awaiting-approval
+status: planning
 updated: 2026-11-29
 ---
 
 # Verify Follow Copies
 
-> **Summary:** `history_of` follows a new work file through Git's copy detection into an older, similar work file, so the
-> plan-committed-alone rule can judge the new file on another file's history (M-5). The fix stops following at a copy entry.
-> **Decision needed:** Bwalker01 approves or rejects this plan (Kritos passed it in round P1).
+> **Summary:** Two `kanon verify` fixes. `history_of` stops following a work file at a copy entry, so it is judged on its own
+> history (M-5); the instruction-file scan skips paths Git ignores under `.claude/`, such as worktrees (added by the owner).
+> **Decision needed:** None yet; the revised plan is under review (round P2).
 
 ## 1. Plan
 
 | Field | Value |
 |---|---|
-| Output | `src/kanon/verify.py` (`history_of`), tests in `tests/test_verify_merge.py` |
-| Inputs | Known limit M-5 in `kanon/work/2026-11-29-verify-merge-history.md`, section 3 (Kritos probe, R1: `C087 a.md b.md`) |
+| Output | `src/kanon/verify.py` (`history_of`, the instruction-file scan in `_verify`), tests in `tests/test_verify_merge.py` and `tests/test_verify.py` |
+| Inputs | Known limit M-5 in `kanon/work/2026-11-29-verify-merge-history.md`, section 3 (Kritos probe, R1: `C087 a.md b.md`); the refused merge commit on `kanon/cloud-session-parity/plan` on 2026-11-29 (section 2) |
 | Acceptance | See 1.2 |
 | Creator | Claude (assistant) |
 | Reviewer | Kritos (independent) |
 
-### 1.1 Design
+### 1.1 Design: Copies (VF-1)
 
 | Part | Choice |
 |---|---|
@@ -33,9 +33,19 @@ updated: 2026-11-29
 | Known limit | A rename that leaves a similar file at the old path in the same commit is reported by Git as `C100`, so the history before that rename is cut off; today's code follows it (Kritos probe, P1; C-1). Assessment: rare, since work files are not duplicated in place. |
 | Branches | Plan branch `kanon/verify-follow-copies/plan`, cut from `kanon/verify-merge-history/plan` at d9471bf, since pull request #13 changes the same lines of `history_of` and is not yet merged. Once #13 merges, the pull request for this work shows only its own change. One item, `VF-1`, built on the plan branch. |
 | Identity | Commits are made as `kanon-agent[bot]` through the environment in `.claude/settings.local.json`. |
-| Sequence | 1. Kritos passes the plan. 2. The owner approves it. 3. VF-1 built and reviewed by Kritos. 4. `kanon github pr`, `notes` and `ready`. 5. The owner merges, which approves the result. |
+| Sequence | 1. Kritos passes the plan. 2. The owner approves it. 3. VF-1 and VF-2 built and reviewed by Kritos. 4. `kanon github pr`, `notes` and `ready`. 5. The owner merges, which approves the result. 6. The parent session retries the merge into `kanon/cloud-session-parity/plan`. |
 
-### 1.2 Acceptance
+### 1.2 Design: Ignored Instruction Files (VF-2)
+
+| Part | Choice |
+|---|---|
+| Observed | In the main checkout, `kanon verify` reported 51 `[writing]` findings from `.claude/worktrees/clever-taussig-f5b779/`, a full copy of the repository ignored through `.git/info/exclude`; its two copies of `conduct-and-writing.md` list the banned phrases. The pre-commit hook then refused a merge commit on `kanon/cloud-session-parity/plan` (parent session, 2026-11-29). |
+| Cause | `_verify` checks `sorted((root / ".claude").rglob("*.md"))`, every Markdown file under `.claude/`, whether Git tracks it or not. |
+| Fix | The `.claude/` candidates are passed to `git check-ignore --stdin`, and the paths it reports are dropped, unless the path is in `GENERATED` (`src/kanon/sync.py`), which keeps today's handling: checked unless it carries the generated marker. `git check-ignore` reports `.claude/worktrees/<name>/...` through the `.claude/worktrees/` exclude line (probe in the main checkout, 2026-11-29). The two root instruction files are unchanged. |
+| No Git | If `git check-ignore` fails (exit status above 1, for example outside a repository), nothing is dropped, so the scan is as today. |
+| Risk | A hand-written `.claude/` file that the person ignores on purpose is no longer checked. This is the intended result: an ignored file is not part of the project's record. `rglob` still walks the worktree folders before the filter; assessment: acceptable at the current number of worktrees. |
+
+### 1.3 Acceptance
 
 | Check | Confirmed by |
 |---|---|
@@ -43,18 +53,22 @@ updated: 2026-11-29
 | `history_of` for that file returns only its own versions, the first one being the commit that created it | Same test |
 | During an unfinished merge, a work file copied on the other branch has only its own versions in `history_of` | Test in a temporary repository (C-2) |
 | A work file renamed with `git mv` still has its versions before the rename | New test in a temporary repository; no rename test exists today (`grep` of `tests/`, 2026-11-29) |
+| An ignored `.claude/worktrees/<name>/` folder holding a Markdown file with a banned phrase produces no `[writing]` finding, and a tracked `.claude/` file with one still does | Test in a temporary repository, failing on the current code (VF-2) |
+| A file in `GENERATED` without the generated marker is still checked when Git ignores it | Test in a temporary repository (VF-2) |
 | The existing tests pass, and `uv run kanon verify` passes | Output of `uv run pytest -q` and `uv run kanon verify` (C-4) |
 
-### 1.3 Work Items
+### 1.4 Work Items
 
 | ID | Item | Delivers |
 |---|---|---|
 | VF-1 | Stop at copies | `history_of` change and tests |
+| VF-2 | Skip ignored instruction files | Scan change in `_verify` and tests |
 
 ## 2. Questions
 
 | Date | Question | Answer |
 |---|---|---|
+| 2026-11-29 | The pre-commit hook refused a merge commit on `kanon/cloud-session-parity/plan` because `kanon verify` scans ignored worktrees under `.claude/`. Where should the fix go? (asked in the parent session) | Owner: "Add to the copy-detection work". Relayed by the parent session; added as VF-2. |
 
 ## 3. Review
 

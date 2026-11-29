@@ -297,8 +297,15 @@ ON_MERGE_NUMBER = re.compile(r"on merge of pull request #(\d+)", re.I)
 
 
 def merged_pull_requests(root: Path) -> set[int]:
-    """Pull request numbers whose GitHub merge commit is in HEAD's history (no network call)."""
-    log = subprocess.run(["git", "log", "--merges", "--format=%s"], cwd=root, capture_output=True, text=True).stdout
+    """Pull request numbers whose GitHub merge commit is in HEAD's history (no network call).
+
+    During a merge, the commits being merged in count too (verify-merge-history, M-1).
+    """
+    from kanon.verify import merge_heads
+    heads = merge_heads(root)
+    revisions = ["HEAD", *heads] if heads else []
+    log = subprocess.run(["git", "log", "--merges", "--format=%s", *revisions], cwd=root,
+                         capture_output=True, text=True).stdout
     return {int(n) for n in re.findall(r"^Merge pull request #(\d+) ", log, re.M)}
 
 

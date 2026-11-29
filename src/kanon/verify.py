@@ -244,9 +244,25 @@ def _git(root: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True).stdout
 
 
+def merge_heads(root: Path) -> list[str]:
+    """Every commit being merged in when a merge is in progress (all heads of an octopus), else []."""
+    found = subprocess.run(["git", "rev-parse", "--git-path", "MERGE_HEAD"], cwd=root, capture_output=True, text=True)
+    path = root / found.stdout.strip() if found.returncode == 0 and found.stdout.strip() else None
+    if path is None or not path.is_file():
+        return []
+    return path.read_text(encoding="utf-8").split()
+
+
 def history_of(root: Path, rel: str) -> list[Version]:
-    """Committed versions of a file, oldest first, following renames."""
-    log = _git(root, "log", "--follow", "--name-only", "--format=%x00%H", "--", rel)
+    """Committed versions of a file, oldest first, following renames.
+
+    During a merge, the commits being merged in are read too, so the history matches the one the merge
+    commit will have (verify-merge-history). Limit: with a rename on one side and edits to the old name
+    on the other, `--follow` drops those edits (M-2).
+    """
+    heads = merge_heads(root)
+    revisions = ["HEAD", *heads] if heads else []
+    log = _git(root, "log", "--follow", "--name-only", "--format=%x00%H", *revisions, "--", rel)
     entries = []
     for chunk in log.split("\x00")[1:]:
         parts = chunk.strip().split("\n")

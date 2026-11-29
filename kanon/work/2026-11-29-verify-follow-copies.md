@@ -1,6 +1,6 @@
 ---
 type: work
-status: planning
+status: awaiting-approval
 updated: 2026-11-29
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-11-29
 
 > **Summary:** Two `kanon verify` fixes. `history_of` stops following a work file at a copy entry, so it is judged on its own
 > history (M-5); the instruction-file scan skips paths Git ignores under `.claude/`, such as worktrees (added by the owner).
-> **Decision needed:** None yet; the revised plan is under review (round P2).
+> **Decision needed:** Bwalker01 approves or rejects the revised plan (Kritos passed it in round P2), and confirms pruning nested checkouts (C-8, section 2).
 
 ## 1. Plan
 
@@ -41,9 +41,10 @@ updated: 2026-11-29
 |---|---|
 | Observed | In the main checkout, `kanon verify` reported 51 `[writing]` findings from `.claude/worktrees/clever-taussig-f5b779/`, a full copy of the repository ignored through `.git/info/exclude`; its two copies of `conduct-and-writing.md` list the banned phrases. The pre-commit hook then refused a merge commit on `kanon/cloud-session-parity/plan` (parent session, 2026-11-29). |
 | Cause | `_verify` checks `sorted((root / ".claude").rglob("*.md"))`, every Markdown file under `.claude/`, whether Git tracks it or not. |
-| Fix | The `.claude/` candidates are passed to `git check-ignore --stdin`, and the paths it reports are dropped, unless the path is in `GENERATED` (`src/kanon/sync.py`), which keeps today's handling: checked unless it carries the generated marker. `git check-ignore` reports `.claude/worktrees/<name>/...` through the `.claude/worktrees/` exclude line (probe in the main checkout, 2026-11-29). The two root instruction files are unchanged. |
-| No Git | If `git check-ignore` fails (exit status above 1, for example outside a repository), nothing is dropped, so the scan is as today. |
-| Risk | A hand-written `.claude/` file that the person ignores on purpose is no longer checked. This is the intended result: an ignored file is not part of the project's record. `rglob` still walks the worktree folders before the filter; assessment: acceptable at the current number of worktrees. |
+| Prune | The walk over `.claude/` skips every folder that holds its own `.git` file or folder (a worktree or nested clone), before any file is read. This covers worktrees that no ignore file lists and avoids walking their `.venv` folders (C-8, C-11; subject to the owner's answer in section 2). |
+| Fix | The remaining `.claude/` candidates, as `root`-relative POSIX paths, are passed to `git check-ignore --stdin -z` with `encoding="utf-8"`; the output is split on NUL and compared as strings (C-6). The paths it reports are dropped, unless the path is in `GENERATED` (`src/kanon/sync.py`), which keeps today's handling: checked unless it carries the generated marker. `git check-ignore` reports `.claude/worktrees/<name>/...` through the `.claude/worktrees/` exclude line (probe in the main checkout, 2026-11-29). The two root instruction files are unchanged. |
+| No Git | If `git check-ignore` fails (exit status above 1, for example 128 outside a repository), nothing is dropped, so the scan is as today. A missing `git` binary raises `FileNotFoundError`, as `git ls-files` at line 477 already does; unchanged behaviour (C-7). |
+| Risk | A hand-written `.claude/` file ignored through `.gitignore`, `.git/info/exclude` or the person's global `core.excludesFile` is no longer checked; a global ignore of `.claude/` would stop every untracked hand-written agent and skill file being checked (C-9). This is the intended result: an ignored file is not part of the project's record. Tracked files are never reported by `git check-ignore`, so they stay checked (Kritos probe, P2). |
 
 ### 1.3 Acceptance
 
@@ -55,6 +56,9 @@ updated: 2026-11-29
 | A work file renamed with `git mv` still has its versions before the rename | New test in a temporary repository; no rename test exists today (`grep` of `tests/`, 2026-11-29) |
 | An ignored `.claude/worktrees/<name>/` folder holding a Markdown file with a banned phrase produces no `[writing]` finding, and a tracked `.claude/` file with one still does | Test in a temporary repository, failing on the current code (VF-2) |
 | A file in `GENERATED` without the generated marker is still checked when Git ignores it | Test in a temporary repository (VF-2) |
+| A Markdown file ignored through `.git/info/exclude` produces no finding; a tracked file inside an ignored folder still does | Test in a temporary repository (C-10) |
+| In a folder without Git, a `.claude/` file with a banned phrase is still reported | Test in `tmp_path` (C-10) |
+| A folder under `.claude/` holding a `.git` file, not listed in any ignore file, produces no finding | Test in a temporary repository (C-8) |
 | The existing tests pass, and `uv run kanon verify` passes | Output of `uv run pytest -q` and `uv run kanon verify` (C-4) |
 
 ### 1.4 Work Items
@@ -69,12 +73,14 @@ updated: 2026-11-29
 | Date | Question | Answer |
 |---|---|---|
 | 2026-11-29 | The pre-commit hook refused a merge commit on `kanon/cloud-session-parity/plan` because `kanon verify` scans ignored worktrees under `.claude/`. Where should the fix go? (asked in the parent session) | Owner: "Add to the copy-detection work". Relayed by the parent session; added as VF-2. |
+| 2026-11-29 | Kritos (P2, C-8): ignore rules alone miss a worktree that no ignore file lists. Should the scan also skip any folder under `.claude/` holding its own `.git` entry? Options: prune (recommended), or record as a known limit. Default: prune. | Pending; asked with the plan approval. |
 
 ## 3. Review
 
 | Round | Material | Reviewer | Verdict | Blocking | Outcome |
 |---|---|---|---|---|---|
 | P1 | Plan (e6fb337) | Kritos (`kritos-reviewer` agent) | pass | None | Cause and fix confirmed by probes, including copy then rename and an unfinished merge. Non-blocking C-1 (a rename leaving a copy at the old path reads as `C100`; recorded as a known limit), C-2 (merge test), C-3 (assert the `C` entry in the test), C-4 (merged acceptance rows) and C-5 (`UNIQUE` padding and the raw-log test noted) applied to the plan. |
+| P2 | Plan revision (3d86d38) | Kritos (`kritos-reviewer` agent) | pass | None | VF-2 cause and fix confirmed by probes (`check-ignore` exit codes, nested repository, tracked files in ignored folders). Non-blocking C-6 (`-z`, UTF-8), C-7 (missing `git` unchanged), C-9 (global excludes named), C-10 (more tests) applied; C-8 and C-11 (prune nested checkouts) applied subject to the owner's answer (section 2). |
 
 ## 4. Decision
 

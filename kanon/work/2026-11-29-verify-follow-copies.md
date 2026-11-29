@@ -1,6 +1,6 @@
 ---
 type: work
-status: awaiting-approval
+status: in-progress
 updated: 2026-11-29
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-11-29
 
 > **Summary:** Two `kanon verify` fixes. `history_of` stops following a work file at a copy entry, so it is judged on its own
 > history (M-5); the instruction-file scan skips paths Git ignores under `.claude/`, such as worktrees (added by the owner).
-> **Decision needed:** Bwalker01 approves or rejects the revised plan (Kritos passed it in round P2), and confirms pruning nested checkouts (C-8, section 2).
+> **Decision needed:** None. Plan approved by Bwalker01 on 2026-11-29.
 
 ## 1. Plan
 
@@ -73,7 +73,7 @@ updated: 2026-11-29
 | Date | Question | Answer |
 |---|---|---|
 | 2026-11-29 | The pre-commit hook refused a merge commit on `kanon/cloud-session-parity/plan` because `kanon verify` scans ignored worktrees under `.claude/`. Where should the fix go? (asked in the parent session) | Owner: "Add to the copy-detection work". Relayed by the parent session; added as VF-2. |
-| 2026-11-29 | Kritos (P2, C-8): ignore rules alone miss a worktree that no ignore file lists. Should the scan also skip any folder under `.claude/` holding its own `.git` entry? Options: prune (recommended), or record as a known limit. Default: prune. | Pending; asked with the plan approval. |
+| 2026-11-29 | Kritos (P2, C-8): ignore rules alone miss a worktree that no ignore file lists. Should the scan also skip any folder under `.claude/` holding its own `.git` entry? Options: prune (recommended), or record as a known limit. Default: prune. | Owner: "approved." for the plan as written, which includes pruning; the default (prune) applies. |
 
 ## 3. Review
 
@@ -84,7 +84,9 @@ updated: 2026-11-29
 
 ## 4. Decision
 
-Pending.
+| Item | Decision | Date | Basis |
+|---|---|---|---|
+| Plan | Approved | 2026-11-29 | Owner in chat: "approved.". Transcribed by the assistant for Bwalker01; commit `1d964df` plus uncommitted changes; material: plan; sha256:99cd76e3b423752cf10480bf0dd228f18c7c54f16c9f7b3818c36bb75d6ad427 |
 
 ## 5. Cost
 

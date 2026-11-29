@@ -78,6 +78,7 @@ updated: 2026-11-29
 | Item | Decision | Date | Basis |
 |---|---|---|---|
 | Plan | Approved | 2026-11-29 | Owner in chat: "plan approved". Transcribed by the assistant for Bwalker01; commit `f2015bc`; material: plan; sha256:2a7dcb358ab0db15660f69117ebd72bc5f00bfa6dbc6fc458b9f8eb4f7f07f9a |
+| VM-1 | Approved on merge of pull request #13 | 2026-11-29 | https://github.com/Bwalker01/Kanon/pull/13; a code owner's review is required to merge |
 
 ## 5. Cost
 

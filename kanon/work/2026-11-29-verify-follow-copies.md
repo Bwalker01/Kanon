@@ -1,6 +1,6 @@
 ---
 type: work
-status: in-progress
+status: awaiting-approval
 updated: 2026-11-29
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-11-29
 
 > **Summary:** Two `kanon verify` fixes. `history_of` stops following a work file at a copy entry, so it is judged on its own
 > history (M-5); the instruction-file scan skips paths Git ignores under `.claude/`, such as worktrees (added by the owner).
-> **Decision needed:** None. Plan approved by Bwalker01 on 2026-11-29.
+> **Decision needed:** Review and merge pull request #14 on GitHub; the merge is the approval.
 
 ## 1. Plan
 
@@ -89,6 +89,7 @@ updated: 2026-11-29
 | Item | Decision | Date | Basis |
 |---|---|---|---|
 | Plan | Approved | 2026-11-29 | Owner in chat: "approved.". Transcribed by the assistant for Bwalker01; commit `1d964df` plus uncommitted changes; material: plan; sha256:99cd76e3b423752cf10480bf0dd228f18c7c54f16c9f7b3818c36bb75d6ad427 |
+| Result | Approved on merge of pull request #14 | 2026-11-29 | https://github.com/Bwalker01/Kanon/pull/14; a code owner's review is required to merge |
 
 ## 5. Cost
 

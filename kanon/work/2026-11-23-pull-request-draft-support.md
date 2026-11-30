@@ -1,14 +1,14 @@
 ---
 type: work
-status: awaiting-approval
-updated: 2026-11-23
+status: complete
+updated: 2026-11-25
 ---
 
 # Pull Request Draft Support
 
 > **Summary:** `kanon github pr` opens pull requests as drafts; new `kanon github ready` and `kanon github draft`
 > mark the App's pull request ready or return it to draft, as the App, for the ADR-015 lifecycle.
-> **Decision needed:** Review and merge pull request #6 on GitHub; the merge is the approval.
+> **Decision:** Approved by Bwalker01's merge of pull request #6 (246db8d) on 2026-11-24. Complete.
 
 ## 1. Plan
 

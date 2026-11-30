@@ -1,14 +1,14 @@
 ---
 type: work
-status: awaiting-approval
-updated: 2026-11-24
+status: complete
+updated: 2026-11-25
 ---
 
 # Kanon Status
 
 > **Summary:** P1-08, first requirement: a read-only `kanon status` command that prints each open piece
 > of work with its state and what waits on whom, built and delivered through the full Kanon loop.
-> **Decision needed:** Review and merge the App's pull request for `kanon/kanon-status/plan` once it is opened; the merge is the approval. KS-1 passed Kritos in round R3.
+> **Decision:** Approved by Bwalker01's merge of pull request #9 (558b740) on 2026-11-24. Complete.
 
 ## 1. Plan
 

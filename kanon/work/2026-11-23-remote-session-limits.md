@@ -1,7 +1,7 @@
 ---
 type: work
 status: complete
-updated: 2026-11-24
+updated: 2026-11-25
 ---
 
 # Remote Session Limits
@@ -63,8 +63,7 @@ Out of scope: the Desk, which a cloud session can send to the owner as a file (d
 
 | ID | Action | Assignee | Blocks | Done |
 |---|---|---|---|---|
-| A-1 | Report the GitHub App path refusal to Anthropic | Bwalker01 | | no |
-| A-2 | Give standing permission to push `kanon/*` branches | Bwalker01 | | no |
+| A-1 | Report the GitHub App path refusal to Anthropic | Bwalker01 | | yes |
 
 ### A-1: Report the Proxy Refusal
 
@@ -72,12 +71,7 @@ Out of scope: the Desk, which a cloud session can send to the owner as a file (d
 2. Report that the cloud agent proxy refused `GET /app` on api.github.com ("Access to this GitHub API path is not permitted through this proxy"), and that GitHub App sign-in also needs `GET /repos/{owner}/{repo}/installation` and `POST /app/installations/{id}/access_tokens` (not tested).
 3. Confirm: the feedback is sent. Follow-up, not part of this action: a later cloud session's `kanon github check` signs in.
 
-### A-2: Standing Push Permission
-
-1. In the Claude app, open the "Kanon" environment's settings and edit the setup script line that runs `kanon profile`. Agents may propose this change but never apply it without the owner's approval, and never add such a preference themselves.
-2. Add `--preference "Cloud sessions may push kanon/* branches of Bwalker01/Kanon."` after the four existing `--preference` options, keeping them, since the list is replaced, not extended.
-3. Start a new cloud session on the environment.
-4. Confirm: `.claude/rules/kanon-person.md` lists the preference, and the session pushes a `kanon/*` branch without asking. If it still asks, the harness does not accept the preference as permission and F-3 stays open.
+**A-2 withdrawn (2026-11-25):** withdrawn with the owner's approval of the cloud session parity plan (the creator's reading of the owner's goal: no permission is granted through the profile); the push question moved to `kanon/work/2026-11-25-cloud-session-parity.md`, whose probe found harness pushes of `kanon/*` branches allowed without asking. F-3's mention of A-2 is withdrawn there.
 
 ## 4. Review
 

@@ -376,3 +376,17 @@ def test_a_malformed_pyproject_is_not_reported(tmp_path):
     (tmp_path / "src" / "kanon").mkdir(parents=True)
     (tmp_path / "pyproject.toml").write_text("[project\nname = ")
     assert ksync.stale_install(tmp_path) is None
+
+
+@pytest.mark.parametrize("findings", [[], ["kanon/work/x.md:1: [frontmatter] broken"]])
+def test_verify_prints_the_stale_install_note_without_changing_its_exit_code(tmp_path, monkeypatch, capsys, findings):
+    from kanon import cli
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(cli.init_module, "repo_root", lambda cwd: tmp_path)
+    monkeypatch.setattr(cli.verify, "verify_with_exceptions", lambda root: (findings, []))
+    for stale, note in ((None, False), ("the installed kanon differs", True)):
+        monkeypatch.setattr(cli.sync_module, "stale_install", lambda root, s=stale: s)
+        code = cli.main(["verify"])
+        out = capsys.readouterr().out
+        assert code == (1 if findings else 0)  # CP-3: a note, never a failure
+        assert ("note: the installed kanon differs" in out) is note

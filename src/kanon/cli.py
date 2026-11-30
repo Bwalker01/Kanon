@@ -383,6 +383,9 @@ def run_verify() -> int:
         print(finding)
     for finding, exception in covered:
         print(f"accepted exception: {finding} (reason: {exception.reason})")
+    stale = sync_module.stale_install(root)
+    if stale:  # CP-3: a note, never a failure
+        print(f"note: {stale}")
     print(f"kanon verify: {len(findings)} problem(s)" if findings else "kanon verify: all checks passed")
     return 1 if findings else 0
 

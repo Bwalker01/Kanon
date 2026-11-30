@@ -88,7 +88,7 @@ Filled by CP-1 and step 6.
 | ID | Action | Assignee | Blocks | Done |
 |---|---|---|---|---|
 | A-1 | Add the 401 to the report to Anthropic | Bwalker01 | | yes |
-| A-2 | Make the cloud setup script install `kanon` as an editable install | Bwalker01 | | no |
+| A-2 | Make the cloud setup script install `kanon` as an editable install | Bwalker01 | |  yes |
 
 ### A-1: Add the 401 to the Report to Anthropic
 
@@ -130,6 +130,10 @@ CP-1 ran on 2026-11-25 in a cloud session the owner started on the "Kanon" envir
 - **Cleanup:** Done. The probe session's remote delete failed ("the remote end hung up unexpectedly") and was not retried. The assistant deleted the branch as the App from the owner's computer after confirming it pointed at the probe commit 622d994; a second read returned 404.
 
 **Effect on the plan.** CP-2 keeps the `GET /app` fallback and the `push` fix and adds no `installation_id`, since the token call also needs the JWT (CP-2's stated limit). Its fallback is followed by a clear message when the proxy then rejects the JWT. App sign-in from cloud sessions stays with Anthropic: A-1 of the remote-session-limits file is reported, and the 401 is new evidence for that report (owner action A-1, section 3). CP-3's setup script is not editable, so its proposal applies.
+
+### A-2 Result
+
+- Reported by the owner on 2026-11-30 from a new cloud session: `command -v kanon` is `/root/.local/bin/kanon`, under `~/.local/bin`; that tool's interpreter (`/root/.local/share/uv/tools/kanon-engine/bin/python`) imports `kanon` from `/home/user/Kanon/src/kanon/__init__.py`, inside the checkout's `src/kanon`. The tool is an editable install, so step 6 may run.
 
 ### L-3 of Agent Commit Identity (Sequence Step 8 of `2026-11-25-agent-commit-identity.md`)
 

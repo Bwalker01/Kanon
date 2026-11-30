@@ -61,6 +61,8 @@ def validate_settings(text: str) -> list[Problem]:
                 problems.append(Problem("settings", "github.bot_user_id must be the App bot user's numeric ID"))
             if "app_slug" in github and not (isinstance(github["app_slug"], str) and re.fullmatch(r"[a-z0-9-]+", github["app_slug"])):
                 problems.append(Problem("settings", "github.app_slug must be the App's slug, as in github.com/apps/<slug>"))
+            if "mode" in github and github["mode"] not in ("app", "workflow"):
+                problems.append(Problem("settings", 'github.mode must be "app" or "workflow"'))
             for secret in ("key", "private_key", "pem", "token"):
                 if secret in github:
                     problems.append(Problem("settings", f"github.{secret} must never be committed; use KANON_APP_KEY"))

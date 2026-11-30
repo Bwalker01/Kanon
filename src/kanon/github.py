@@ -3,8 +3,9 @@
 The App's ID and slug live in `[github]` of `kanon/kanon.toml`. Its private key lives outside every
 repository: `KANON_APP_KEY` (PEM, or base64 of the PEM) in cloud environments, or
 `~/.config/kanon/github-app.pem` on a person's computer. A 10-minute JWT signed with the key buys
-a 1-hour installation token limited to this repository; tokens are kept in memory only. Every
-call runs locally, so no GitHub Actions minutes are used (ADR-007).
+a 1-hour installation token limited to this repository; tokens are kept in memory only. In App
+mode every call runs locally (ADR-007); in workflow mode the worker workflow on `main` makes them,
+started by the plan and ready branch signals (ADR-017).
 """
 
 from __future__ import annotations
@@ -25,6 +26,10 @@ from pathlib import Path
 API = os.environ.get("KANON_GITHUB_API", "https://api.github.com")
 PERMISSIONS = {"contents": "write", "pull_requests": "write", "metadata": "read"}
 MARKER = "<!-- kanon:pull-request -->"
+NOTES = "<!-- kanon:review-notes -->"
+SIGNAL = re.compile(r"kanon/([a-z0-9-]+)/(plan|ready)")  # the two branch signals (CA-1)
+SHA = re.compile(r"[0-9a-f]{40}")
+MODES = ("app", "workflow")
 
 
 PROXY_REFUSAL = "not permitted through this proxy"
@@ -262,15 +267,13 @@ def commit_identity(root: Path) -> dict[str, str]:
 
 # ---------------------------------------------------------------- push and pull requests
 
-def push(root: Path, session: Session, branch: str) -> None:
-    """Push a branch with the App's token; never forces.
+def _app_git(root: Path, session: Session) -> tuple[dict[str, str], str, str]:
+    """(environment, URL, header) for Git calls made as the App.
 
-    The person's own Git configuration is ignored, so an `insteadOf` rule cannot send the push over
+    The person's own Git configuration is ignored, so an `insteadOf` rule cannot send the call over
     SSH as the person (K-406); the token travels in the environment, not the command line (K-410).
     """
-    if not re.fullmatch(r"kanon/[A-Za-z0-9._/-]+", branch):
-        raise GitHubError(f"Kanon pushes only kanon/* branches, not {branch}")
-    inherited = {k: v for k, v in os.environ.items()  # K-11, K-19: no command-line config but push's own
+    inherited = {k: v for k, v in os.environ.items()  # K-11, K-19: no command-line config but the App's own
                  if k not in ("GIT_CONFIG", "GIT_CONFIG_PARAMETERS", "GIT_CONFIG_COUNT")
                  and not re.fullmatch(r"GIT_CONFIG_(KEY|VALUE)_\d+", k)}  # B-8, B-14
     isolated = {**inherited, "GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
@@ -289,14 +292,39 @@ def push(root: Path, session: Session, branch: str) -> None:
     url = f"https://github.com/{session.repo}.git"
     resolved = subprocess.run(["git", "ls-remote", "--get-url", url], cwd=root, capture_output=True, text=True,
                               env=env).stdout.strip()
-    if resolved != url:  # B-14: whatever the source, Git must push to the App's URL unchanged
+    if resolved != url:  # B-14: whatever the source, Git must reach the App's URL unchanged
         raise GitHubError("Git would rewrite the App's push URL here; remove the url.* setting so the push goes as the "
                           "App, not as you")
+    return env, url, header
+
+
+def push(root: Path, session: Session, branch: str) -> None:
+    """Push a branch with the App's token; never forces."""
+    if not re.fullmatch(r"kanon/[A-Za-z0-9._/-]+", branch):
+        raise GitHubError(f"Kanon pushes only kanon/* branches, not {branch}")
+    env, url, header = _app_git(root, session)
     result = subprocess.run(["git", "push", url, f"refs/heads/{branch}:refs/heads/{branch}"],
                             cwd=root, capture_output=True, text=True, env=env)
     if result.returncode != 0:
         message = result.stderr.replace(session.token, "***").replace(header, "***").strip()
         raise GitHubError(f"push of {branch} failed: {message}")
+
+
+def fetch(root: Path, session: Session, branch: str) -> str:
+    """Fetch a kanon/* branch as the App into the local branch of the same name; returns its SHA.
+
+    Used by the worker, whose `main` checkout keeps no credentials (CA-1). The local branch is
+    overwritten, since the remote branch is the record; nothing from it is run.
+    """
+    if not SIGNAL.fullmatch(branch):
+        raise GitHubError(f"the worker fetches only signal branches, not {branch!r}")
+    env, url, header = _app_git(root, session)
+    result = subprocess.run(["git", "fetch", "-q", url, f"+refs/heads/{branch}:refs/heads/{branch}"],
+                            cwd=root, capture_output=True, text=True, env=env)
+    if result.returncode != 0:
+        message = result.stderr.replace(session.token, "***").replace(header, "***").strip()
+        raise GitHubError(f"fetch of {branch} failed: {message}")
+    return _git(root, "rev-parse", f"refs/heads/{branch}")
 
 
 def _pull_for(session: Session, head: str, base: str | None) -> dict | None:
@@ -563,6 +591,197 @@ def sync(root: Path, work: str, session: Session | None = None) -> list[str]:
                        "work": branches.work_file(root, work)[0]}
     write_cache(root, cache)
     return lines
+
+
+# ---------------------------------------------------------------- workflow mode (ADR-017)
+
+def mode(root: Path) -> str:
+    """`app` (the default) or `workflow`, from `[github]` in the working tree's kanon.toml."""
+    value = str(settings(root).get("mode") or "app")
+    return value if value in MODES else "app"
+
+
+def _fetch_main(root: Path) -> None:
+    """Bring origin/main up to date with the person's own Git; failure leaves it as it was."""
+    subprocess.run(["git", "fetch", "-q", "origin", "main"], cwd=root, capture_output=True, text=True,
+                   env={**os.environ, "GIT_TERMINAL_PROMPT": "0"})
+
+
+def published_mode(root: Path) -> str:
+    """The mode on origin/main after a fetch, so a plan branch cut before the switch sees it (P3, G-37).
+
+    Without origin/main, the working tree's setting is used.
+    """
+    _fetch_main(root)
+    shown = subprocess.run(["git", "show", "origin/main:kanon/kanon.toml"], cwd=root, capture_output=True, text=True)
+    if shown.returncode != 0:
+        return mode(root)
+    try:
+        section = tomllib.loads(shown.stdout).get("github", {})
+    except tomllib.TOMLDecodeError:
+        return mode(root)
+    value = str(section.get("mode") or "app") if isinstance(section, dict) else "app"
+    return value if value in MODES else "app"
+
+
+WORKFLOW_MODE = ("this repository is in workflow mode: the Kanon workflows act as the App. Create the branch "
+                 "kanon/{work}/plan to open the draft pull request, and kanon/{work}/ready at the plan branch's head "
+                 "to finalise it")
+
+
+def review_notes(rel: str, text: str) -> str:
+    """The Review section's table, posted as the reviewer notes (ADR-007, ADR-017)."""
+    rows = [l for l in _section(text, "Review") if l.startswith("|")]
+    return "\n".join([NOTES, f"### Review Rounds from `{rel}`", "", *(rows or ["Not yet reviewed."]), "",
+                      "Posted by the Kanon worker as a comment-only review; merging is the approval."]) + "\n"
+
+
+def _refs(session: Session) -> dict[str, str]:
+    """{branch: sha} of every kanon/* branch on GitHub whose name and SHA pass the patterns (P3, G-36)."""
+    found = call("GET", f"/repos/{session.repo}/git/matching-refs/heads/kanon/", session.token) or []
+    refs: dict[str, str] = {}
+    for ref in found:
+        name = str(ref.get("ref", "")).removeprefix("refs/heads/")
+        sha = str((ref.get("object") or {}).get("sha", ""))
+        if SIGNAL.fullmatch(name) and SHA.fullmatch(sha):
+            refs[name] = sha
+    return refs
+
+
+def delete_branch(session: Session, branch: str) -> None:
+    if not SIGNAL.fullmatch(branch) or not branch.endswith("/ready"):
+        raise GitHubError(f"the worker deletes only ready signals, not {branch!r}")
+    call("DELETE", f"/repos/{session.repo}/git/refs/heads/{branch}", session.token)
+
+
+def _open_draft(root: Path, session: Session, work: str, sha: str) -> dict:
+    """The open pull request from the work's plan branch, opened as a draft when there is none."""
+    from kanon import branch as branches
+    plan = branches.plan_branch(work)
+    pull = _pull_for(session, plan, None)
+    if pull:
+        return pull
+    rel, text = branches.work_file(root, work, ref=sha)
+    title = next((l[2:].strip() for l in text.split("\n") if l.startswith("# ")), work)
+    return open_or_update(session, plan, "main", title, describe(root, rel, text, sha, "origin/main"))
+
+
+def record_commit(root: Path, work: str, sha: str, number: int, url: str, today: str) -> str | None:
+    """Write the "Approved on merge" record on top of sha with Git plumbing, as the App (CA-1).
+
+    Nothing is checked out and the `main` checkout's index is untouched: the blob, tree and commit
+    are built in a temporary index, and refs/heads/kanon/<work>/plan moves only if it is still at
+    sha. Returns the new SHA, or None when the work file already holds the row (P3, G-34).
+    """
+    import tempfile
+    from kanon import branch as branches
+    rel, text = branches.work_file(root, work, ref=sha)
+    if f"{ON_MERGE} #{number}" in text:
+        return None
+    merges = _git(root, "log", "--merges", "--format=%s", f"origin/main..{sha}")
+    merged = [i for i in branches.items(text) if re.search(rf"merge {re.escape(i)} into", merges)]
+    marked = _mark_on_merge(text, number, url, today, merged)
+    identity = commit_identity(root)
+    if not identity:
+        raise GitHubError("bot_user_id is missing from [github] in kanon/kanon.toml on main; the record commit "
+                          "would not be authored as the App")
+    blob = subprocess.run(["git", "hash-object", "-w", "--stdin"], cwd=root, input=marked.encode("utf-8"),
+                          capture_output=True)
+    if blob.returncode != 0:
+        raise GitHubError(blob.stderr.decode(errors="replace").strip() or "git hash-object failed")
+    with tempfile.TemporaryDirectory() as scratch:
+        index = {"GIT_INDEX_FILE": str(Path(scratch) / "index")}
+        _git(root, "read-tree", sha, env=index)
+        _git(root, "update-index", "--cacheinfo", f"100644,{blob.stdout.decode().strip()},{rel}", env=index)
+        tree = _git(root, "write-tree", env=index)
+    new = _git(root, "commit-tree", tree, "-p", sha, "-m",
+               f"MODIFIED: {work} approved when pull request #{number} merges", env=identity)
+    _git(root, "update-ref", f"refs/heads/{branches.plan_branch(work)}", new, sha)
+    return new
+
+
+def finalise(root: Path, session: Session, work: str, sha: str, today: str) -> list[str]:
+    """Open the pull request if needed, record its merge as the approval, describe, post notes, mark ready."""
+    from kanon import branch as branches
+    plan = branches.plan_branch(work)
+    if fetch(root, session, plan) != sha:
+        return [f"{plan} moved after the ready signal; nothing done"]
+    pull = _open_draft(root, session, work, sha)
+    number, url = int(pull["number"]), pull.get("html_url", "")
+    lines = []
+    new = record_commit(root, work, sha, number, url, today)
+    if new:
+        push(root, session, plan)  # never forced: a session's push meanwhile makes this fail
+        lines.append(f"{plan}: record commit {new[:7]} pushed as the App")
+    head = new or sha
+    rel, text = branches.work_file(root, work, ref=head)
+    title = next((l[2:].strip() for l in text.split("\n") if l.startswith("# ")), work)
+    open_or_update(session, plan, pull.get("base", {}).get("ref") or "main", title,
+                   describe(root, rel, text, head, "origin/main"))
+    notes = review_notes(rel, text)
+    if any((r.get("body") or "").strip() == notes.strip() for r in reviews(session, number)):
+        lines.append(f"pull request #{number}: these review notes are already posted")
+    else:
+        comment_review(session, number, notes)
+        lines.append(f"pull request #{number}: review notes posted")
+    lines.append(set_draft(session, number, False))
+    return lines
+
+
+def worker_ready(root: Path, session: Session, today: str | None = None) -> tuple[list[str], bool]:
+    """Handle every waiting ready signal; each is deleted whatever the outcome (P2, G-18). (log, all ok)"""
+    import datetime as dt
+    from kanon import branch as branches
+    today = today or dt.date.today().isoformat()
+    refs, log, ok = _refs(session), [], True
+    for branch, sha in sorted(refs.items()):
+        work, kind = SIGNAL.fullmatch(branch).groups()
+        if kind != "ready":
+            continue
+        plan = branches.plan_branch(work)
+        try:
+            if refs.get(plan) != sha:
+                log.append(f"{branch}: stale signal ({plan} is not at {sha[:7]}); nothing done")
+            else:
+                log += finalise(root, session, work, sha, today)
+        except (GitHubError, branches.BranchError, OSError) as error:
+            ok = False
+            log.append(f"{branch}: failed: {error}")
+        try:
+            delete_branch(session, branch)
+            log.append(f"{branch}: deleted")
+        except GitHubError as error:
+            ok = False
+            log.append(f"{branch}: could not be deleted: {error}")
+    return log or ["no ready signals waiting"], ok
+
+
+def worker(root: Path, action: str, branch: str | None = None, sha: str | None = None,
+           session: Session | None = None, today: str | None = None) -> tuple[list[str], bool]:
+    """`kanon github worker`: run from the main-only worker workflow (ADR-017). (log, all ok)
+
+    Settings come only from root, the `main` checkout; branches are read only as data.
+    """
+    from kanon import branch as branches
+    if mode(root) != "workflow":
+        return ['[github] mode is not "workflow" on main; the worker does nothing'], True
+    log: list[str] = []
+    if action == "create":
+        if not (branch and SIGNAL.fullmatch(branch) and sha and SHA.fullmatch(sha)):
+            return [f"refused: {branch!r} at {sha!r} is not a signal branch and SHA"], True
+    session = session or sign_in(root)
+    ok = True
+    if action == "create" and branch.endswith("/plan"):
+        work = SIGNAL.fullmatch(branch).group(1)
+        try:
+            fetch(root, session, branch)
+            pull = _open_draft(root, session, work, f"refs/heads/{branch}")
+            log.append(f"{branch}: pull request #{pull['number']} is open")
+        except (GitHubError, branches.BranchError, OSError) as error:
+            ok = False
+            log.append(f"{branch}: failed: {error}")
+    swept, swept_ok = worker_ready(root, session, today)  # every run ends with the sweep (P3, G-31)
+    return log + swept, ok and swept_ok
 
 
 def protect(root: Path, approvers: list[str], branch: str = "main", run=subprocess.run) -> list[str]:

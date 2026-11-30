@@ -88,6 +88,12 @@ def build_parser() -> argparse.ArgumentParser:
     g_sync = gh_actions.add_parser("sync", help="read the pull request back: merged, closed or changes requested")
     g_sync.add_argument("work", help="work file name without its date")
     gh_actions.add_parser("protect", help="require a code owner's review on main (run by you, with your own gh login)")
+    g_worker = gh_actions.add_parser("worker", help="act on branch signals as the App; run by the worker workflow")
+    worker_actions = g_worker.add_subparsers(dest="worker_action", metavar="<signal>", required=True)
+    w_create = worker_actions.add_parser("create", help="a signal branch was created: open its draft, then sweep")
+    w_create.add_argument("branch", help="the created branch, kanon/<work>/plan or kanon/<work>/ready")
+    w_create.add_argument("sha", help="the branch's 40-character SHA")
+    worker_actions.add_parser("ready", help="finalise the pull request of every waiting ready signal")
 
     tra = commands.add_parser("transcribe", help="record an approver's decision given in chat, in their exact words")
     tra.add_argument("work", help="work file name without its date, or its path")
@@ -349,6 +355,13 @@ def run_github(args) -> int:
             print("Install the App on this repository in the page that opened, then run kanon github check.")
         elif name == "check":
             print("\n".join(github.check(root)))
+        elif name in ("pr", "notes", "ready") and github.published_mode(root) == "workflow":
+            print(f"kanon github {name}: " + github.WORKFLOW_MODE.format(work=args.work))
+            return 2
+        elif name == "worker":
+            log, ok = github.worker(root, args.worker_action, getattr(args, "branch", None), getattr(args, "sha", None))
+            print("\n".join(log))
+            return 0 if ok else 1
         elif name == "pr":
             pull = github.open_pull_request(root, args.work, args.base)
             print(f"Pull request #{pull['number']}: {pull['html_url']}")

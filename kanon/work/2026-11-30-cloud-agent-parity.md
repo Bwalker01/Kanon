@@ -171,6 +171,16 @@ Sequence step 7 waits for this action.
 | P2 | Plan rewrite (1042352) | Kritos (`kritos-reviewer` agent) | correct | G-17 to G-20 | G-17: the worker checks event, conclusion, repository and branch, validates branch and SHA, passes event values through `env:` and reads every setting from `main`. G-18: every handled `ready` branch is deleted in every outcome. G-19: the worker does nothing outside workflow mode; `kanon init` writes workflows only on request. G-20: A-4 gives the route and the check. Non-blocking G-21 to G-30 applied; the owner's later-scope items added to 1.5. |
 | P3 | P2 fixes (2fd5e95) | Kritos (`kritos-reviewer` agent) | correct | G-31 | Round limit reached. G-31: every worker run ends with the `ready` sweep, so a dropped pending run loses no signal. Non-blocking G-32 (plumbing push set-up, full history, CA-1 wording), G-33 (A-4 by pull request and bypass merge), G-34 (no duplicate record row), G-35 (sign-in exception; pull before every signal), G-36 (patterns for listed branches), G-37 (`mode` from `origin/main`), G-38 (identity and ADR-015 wording), G-39 (proxy item limited to documented settings), G-40 (status note moved out of the list) and G-41 (long rows split) applied. These fixes were not independently reviewed: owner decides between approving the plan and a round P4.. Owner reviewed 2026-11-30 |
 
+### Hand-off (Remove When Resumed)
+
+Paused at the owner's request on 2026-11-30.
+
+- CA-1 is built on `kanon/cloud-agent-parity/CA-1`: `kanon github worker create` and `ready`, the `ready` sweep, record commit with plumbing, review notes, `mode` and `published_mode`, refusals of `pr`, `notes` and `ready` in workflow mode, `github.mode` validation, and `tests/test_worker.py` (22 tests). Full suite: 722 passed, 2 skipped; `kanon verify` passed.
+- CA-1 is not yet reviewed. Next: Kritos review of CA-1 against 1.2, record the row, `kanon branch merge cloud-agent-parity CA-1`.
+- Interpretation to confirm in review: the notes are the whole Review table, posted once per distinct content (repeat runs skip an identical body).
+- Then CA-2 (workflows, templates, `kanon init --workflows`, deny and guard rules for `.github/workflows/`, README) and CA-3 (ADR-017, rule 14 and Metis wording), each on its own item branch.
+- Both branches were pushed as the App at the owner's request before review; no pull request is open. Rule 14's push condition is waived for this pause only.
+
 ## 5. Decision
 
 | Item | Decision | Date | Basis |

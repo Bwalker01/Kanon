@@ -1,7 +1,7 @@
 ---
 type: work
 status: in-progress
-updated: 2026-11-25
+updated: 2026-11-30
 ---
 
 # Cloud Session Parity
@@ -88,7 +88,7 @@ Filled by CP-1 and step 6.
 | ID | Action | Assignee | Blocks | Done |
 |---|---|---|---|---|
 | A-1 | Add the 401 to the report to Anthropic | Bwalker01 | | yes |
-| A-2 | Make the cloud setup script install `kanon` as an editable install | Bwalker01 | |  yes |
+| A-2 | Make the cloud setup script install `kanon` as an editable install | Bwalker01 | | yes |
 
 ### A-1: Add the 401 to the Report to Anthropic
 
@@ -114,6 +114,7 @@ Sequence step 6 waits for this action.
 | R1 | CP-2 (8cda0c3), CP-3 (b1d54ba), CP-4 (afaf9ad), CP-5 (2703600), the CP-1 record (6cbb1e1), A-2 (12f5bbd) and the Phase 1 records commit 5f1dc7b | Kritos (`kritos-reviewer` agent) | correct | B-1 | 639 passed, 2 skipped on the three items merged into the plan branch; every change makes a test fail when removed. B-1: A-2's check used `uv run`, which cannot see the tool install; replaced with the installed `kanon verify`. Non-blocking B-2 (worktree config bypassed the URL check; push now checks with its own environment, 20c27f4), B-3 (pasted report noted), B-4 (A-2 withdrawal reason labelled), B-5 (ADR-016 assessment and ADR-014 pointer, bb62a03) applied. B-6: CP-4 and the A-2 action were committed on the plan branch, since `kanon branch merge` refuses item branches that change work files. B-7: the merge of pull request #6 (246db8d) carries the name `kanon-agent[bot]` with the owner's email; no change. |
 | R2 | R1 fixes: CP-2 (20c27f4), CP-5 (bb62a03), records (893685b) | Kritos (`kritos-reviewer` agent) | correct | B-8, B-9 | 641 passed, 2 skipped on the merged items. B-8: the new URL check failed open when `GIT_CONFIG_COUNT` was inherited; it now drops that variable and fails closed on any Git error, with tests that fail without the fix (1affcd2). B-9: A-2's check needed CP-3's code on the session's branch; replaced by asking the installed tool's Python where `kanon` loads from, which works on any branch. Non-blocking B-10 (moot: no edit), B-11 (A-2 states that step 6 waits for it; the Blocks column takes only action IDs), B-12 (acceptance written as a condition) and B-13 (ADR-014 date, 3e482fc) applied. |
 | R3 | R2 fixes: CP-2 (1affcd2), CP-5 (3e482fc), records (1f0d082); B-14 fix CP-2 (43e55e3), not reviewed by Kritos, accepted by the owner | Kritos (`kritos-reviewer` agent) | correct | B-14 | Round limit reached. 643 passed, 2 skipped on the merged items; B-8 to B-13 resolved. B-14: an inherited `GIT_CONFIG` made `git config` read another file, so the URL check failed open; `push` now drops `GIT_CONFIG` and also refuses unless `git ls-remote --get-url`, under push's environment, returns the App's URL unchanged, which covers any other source (99d11d5, with the test stubs fixed in 43e55e3; the two new tests fail on 1affcd2's code). Non-blocking B-15 (A-2 also reports where `kanon` is found) applied. These fixes were not independently reviewed: owner decides between accepting the result and a round R4. Owner accepted the R3 fixes in chat on 2026-11-25: "cloud session parity fixes approved.". Owner reviewed 2026-11-25 |
+| S1 | Step 7: records since R3 (fd3934a to a56b56a) | Kritos (`kritos-reviewer` agent) | pass | None | The step 6 record meets acceptance row "At step 6" through the code path in `sign_in`; the A-2 record meets section 3; the merge of `main` lost no tests (52 test functions, 700 passed). Non-blocking B-16, B-17, B-19 and B-20 applied in the records; B-18 (full paths in the A-2 record, no personal data) needs no change. |
 
 ### Probe Report (Plan Section 1.4)
 
@@ -138,8 +139,9 @@ CP-1 ran on 2026-11-25 in a cloud session the owner started on the "Kanon" envir
 ### Step 6 Result
 
 - Reported by the owner on 2026-11-30 from a new cloud session on the "Kanon" environment, branch `kanon/cloud-session-parity/plan` at 0bdd579.
-- `sync.stale_install(Path('.'))` printed `None`.
-- `uv run kanon github check` exited 2 with: "GitHub GET /repos/Bwalker01/Kanon/installation: 401 A JSON web token could not be decoded; this network's proxy refused GET /app and then rejected the App's JWT, so the App cannot sign in here; use a session on the person's computer". This message is raised only after `sign_in` built the App record from `kanon.toml` (CP-2), and the 401 is the refusal recorded by CP-1 (c).
+- `sync.stale_install(Path('.'))`, run under `uv run`, printed `None`; under `uv run` this does not show the tool install (R1, B-1), so the install is shown by the A-2 Result above (B-16).
+- `uv run kanon github check` exited 2 with: "GitHub GET /repos/Bwalker01/Kanon/installation: 401 A JSON web token could not be decoded; this network's proxy refused GET /app and then rejected the App's JWT, so the App cannot sign in here; use a session on the person's computer". This message is raised only after `sign_in` built the App record from `kanon.toml` (CP-2; `src/kanon/github.py` `sign_in`, test `test_a_rejected_jwt_after_the_fallback_says_the_app_cannot_sign_in_here`; B-17), and the 401 is the refusal recorded by CP-1 (c).
+- The A-2 record (0bdd579) was pushed by `kanon github pr` before this step's review, beyond the pushes K-22 authorised; it holds only records (B-20).
 - Acceptance row "At step 6" (1.2): met by its second branch, the App record from `kanon.toml` followed by a failure at a call the proxy refuses. App sign-in from cloud sessions stays blocked by the proxy (F-1, reported to Anthropic in A-1).
 
 ### L-3 of Agent Commit Identity (Sequence Step 8 of `2026-11-25-agent-commit-identity.md`)

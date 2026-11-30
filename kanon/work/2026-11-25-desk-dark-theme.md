@@ -54,7 +54,7 @@ updated: 2026-11-25
 
 | ID | Action | Assignee | Blocks | Done |
 |---|---|---|---|---|
-| A-1 | Confirm the Desk looks right in the dark palette | Bwalker01 | | no |
+| A-1 | Confirm the Desk looks right in the dark palette | Bwalker01 | | yes |
 
 ### A-1: View the Dark Desk
 

@@ -5,6 +5,7 @@ Each check returns Findings naming the file, line and rule. Nothing here calls a
 
 from __future__ import annotations
 
+import os
 import re
 import subprocess
 import tomllib
@@ -244,20 +245,69 @@ def _git(root: Path, *args: str) -> str:
     return subprocess.run(["git", *args], cwd=root, capture_output=True, text=True).stdout
 
 
+def merge_heads(root: Path) -> list[str]:
+    """Every commit being merged in when a merge is in progress (all heads of an octopus), else []."""
+    found = subprocess.run(["git", "rev-parse", "--git-path", "MERGE_HEAD"], cwd=root, capture_output=True, text=True)
+    path = root / found.stdout.strip() if found.returncode == 0 and found.stdout.strip() else None
+    if path is None or not path.is_file():
+        return []
+    return path.read_text(encoding="utf-8").split()
+
+
 def history_of(root: Path, rel: str) -> list[Version]:
-    """Committed versions of a file, oldest first, following renames."""
-    log = _git(root, "log", "--follow", "--name-only", "--format=%x00%H", "--", rel)
+    """Committed versions of a file, oldest first, following renames but not copies.
+
+    During a merge, the commits being merged in are read too, so the history matches the one the merge
+    commit will have (verify-merge-history). Limit: with a rename on one side and edits to the old name
+    on the other, `--follow` drops those edits (M-2).
+
+    Git's copy detection under `--follow` can take a new, template-like work file for a copy of an older
+    one, so the log is cut at the copy entry and the file is judged on its own versions
+    (verify-follow-copies, M-5). Limit: a rename that leaves a similar file at the old path reads as a
+    copy, and the history before it is lost (C-1); so is the history of a path deleted and later
+    recreated as a copy, on either side of a merge (D-3).
+    """
+    heads = merge_heads(root)
+    revisions = ["HEAD", *heads] if heads else []
+    log = _git(root, "log", "--follow", "--name-status", "--format=%x00%H", *revisions, "--", rel)
     entries = []
     for chunk in log.split("\x00")[1:]:
         parts = chunk.strip().split("\n")
         if len(parts) >= 2:
-            entries.append((parts[0], parts[-1]))
+            status = parts[-1].split("\t")
+            entries.append((parts[0], status[-1]))
+            if status[0].startswith("C"):
+                break  # older entries belong to the copy source, not to this file
     versions = []
     for commit, path in reversed(entries):
         text = subprocess.run(["git", "show", f"{commit}:{path}"], cwd=root, capture_output=True, text=True)
         if text.returncode == 0:
             versions.append(Version(commit, text.stdout))
     return versions
+
+
+def _claude_markdown(root: Path, generated: list[str]) -> list[Path]:
+    """Markdown files under `.claude/` that belong to the project (verify-follow-copies, VF-2).
+
+    Folders holding their own `.git` entry (worktrees, nested clones) are not walked (C-8). Files Git
+    ignores are dropped, except generated files, which keep their own handling. Outside Git, or when
+    `git check-ignore` fails, nothing is dropped.
+    """
+    base = root / ".claude"
+    if not base.is_dir():
+        return []
+    found = []
+    for folder, dirs, files in os.walk(base):
+        dirs[:] = [d for d in dirs if not (Path(folder) / d / ".git").exists()]
+        found += [Path(folder) / f for f in files if f.lower().endswith(".md")]  # case-insensitive on every platform (D-2, D-5)
+    rels = [p.relative_to(root).as_posix() for p in found]
+    ignored: set[str] = set()
+    if rels:
+        result = subprocess.run(["git", "check-ignore", "--stdin", "-z"], cwd=root, capture_output=True,
+                                input="\0".join(rels) + "\0", encoding="utf-8")
+        if result.returncode in (0, 1):  # 1: nothing ignored; above 1: not a repository or an error
+            ignored = {p for p in result.stdout.split("\0") if p} - set(generated)
+    return sorted(p for p, rel in zip(found, rels) if rel not in ignored)
 
 
 def changed_files(root: Path, commit: str) -> list[str]:
@@ -444,7 +494,7 @@ def _verify(root: Path) -> tuple[list[Finding], dict]:
 
     # Hand-written instruction files are checked; generated ones are checked through their sources.
     from kanon.sync import GENERATED, is_generated
-    instruction_files = [root / name for name in ROOT_INSTRUCTIONS[:2]] + sorted((root / ".claude").rglob("*.md"))
+    instruction_files = [root / name for name in ROOT_INSTRUCTIONS[:2]] + _claude_markdown(root, GENERATED)
     for path in instruction_files:
         if path.is_file():
             rel = path.relative_to(root).as_posix()

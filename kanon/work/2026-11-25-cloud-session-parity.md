@@ -135,6 +135,13 @@ CP-1 ran on 2026-11-25 in a cloud session the owner started on the "Kanon" envir
 
 - Reported by the owner on 2026-11-30 from a new cloud session: `command -v kanon` is `/root/.local/bin/kanon`, under `~/.local/bin`; that tool's interpreter (`/root/.local/share/uv/tools/kanon-engine/bin/python`) imports `kanon` from `/home/user/Kanon/src/kanon/__init__.py`, inside the checkout's `src/kanon`. The tool is an editable install, so step 6 may run.
 
+### Step 6 Result
+
+- Reported by the owner on 2026-11-30 from a new cloud session on the "Kanon" environment, branch `kanon/cloud-session-parity/plan` at 0bdd579.
+- `sync.stale_install(Path('.'))` printed `None`.
+- `uv run kanon github check` exited 2 with: "GitHub GET /repos/Bwalker01/Kanon/installation: 401 A JSON web token could not be decoded; this network's proxy refused GET /app and then rejected the App's JWT, so the App cannot sign in here; use a session on the person's computer". This message is raised only after `sign_in` built the App record from `kanon.toml` (CP-2), and the 401 is the refusal recorded by CP-1 (c).
+- Acceptance row "At step 6" (1.2): met by its second branch, the App record from `kanon.toml` followed by a failure at a call the proxy refuses. App sign-in from cloud sessions stays blocked by the proxy (F-1, reported to Anthropic in A-1).
+
 ### L-3 of Agent Commit Identity (Sequence Step 8 of `2026-11-25-agent-commit-identity.md`)
 
 - Read through the App on 2026-11-29: pull request #12 merged (merge commit be20c4c) by Bwalker01, whose approval was on the last commit 708768d, authored and committed by `kanon-agent[bot]`.

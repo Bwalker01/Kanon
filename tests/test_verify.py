@@ -395,3 +395,57 @@ def test_a_row_with_the_wrong_cell_count_is_reported_on_its_own_line(repo):  # K
     row = next(i for i, l in enumerate(lines, 1) if l.startswith("| A-1 |"))
     found = [f for f in kv.verify(repo) if f.rule == "actions" and "wrong number of cells" in f.message]
     assert found and found[0].line == row
+
+
+# VF-2: the instruction-file scan skips what Git ignores and nested checkouts under .claude/ (verify-follow-copies).
+BANNED = "# Notes\n\nA seamless note.\n"
+
+
+def writing_paths(root):
+    return {f.path for f in kv.verify(root) if f.rule == "writing"}
+
+
+def test_an_ignored_worktree_under_claude_produces_no_finding(repo):
+    (repo / ".git" / "info" / "exclude").write_text(".claude/worktrees/\n", encoding="utf-8")
+    worktree = repo / ".claude" / "worktrees" / "w"
+    worktree.mkdir(parents=True)
+    (worktree / ".git").write_text("gitdir: elsewhere\n", encoding="utf-8")
+    (worktree / "copy.md").write_text(BANNED, encoding="utf-8")
+    (repo / ".claude" / "notes.md").write_text(BANNED, encoding="utf-8")
+    commit(repo, "tracked note")
+    assert writing_paths(repo) == {".claude/notes.md"}
+
+
+def test_a_file_ignored_through_info_exclude_is_skipped_but_a_tracked_one_is_checked(repo):
+    (repo / ".git" / "info" / "exclude").write_text(".claude/scratch/\n", encoding="utf-8")
+    scratch = repo / ".claude" / "scratch"
+    scratch.mkdir(parents=True)
+    (scratch / "ignored.md").write_text(BANNED, encoding="utf-8")
+    (scratch / "tracked.md").write_text(BANNED, encoding="utf-8")
+    git(repo, "add", "-f", ".claude/scratch/tracked.md")
+    commit(repo, "tracked inside an ignored folder")
+    assert writing_paths(repo) == {".claude/scratch/tracked.md"}
+
+
+def test_a_nested_checkout_that_no_ignore_file_lists_produces_no_finding(repo):  # C-8
+    nested = repo / ".claude" / "clone"
+    nested.mkdir(parents=True)
+    (nested / ".git").mkdir()
+    (nested / "copy.md").write_text(BANNED, encoding="utf-8")
+    assert writing_paths(repo) == set()
+
+
+def test_an_ignored_generated_file_without_its_marker_is_still_checked(repo):
+    from kanon.sync import RULES
+    assert subprocess.run(["git", "check-ignore", "-q", RULES], cwd=repo).returncode == 0
+    (repo / RULES).parent.mkdir(parents=True, exist_ok=True)
+    (repo / RULES).write_text(BANNED, encoding="utf-8")
+    assert RULES in writing_paths(repo)
+
+
+def test_outside_git_nothing_under_claude_is_dropped(tmp_path):  # C-10
+    (tmp_path / "kanon").mkdir()  # `kanon init` needs Git, so the folder is laid out by hand
+    (tmp_path / ".gitignore").write_text(".claude/\n", encoding="utf-8")
+    (tmp_path / ".claude").mkdir()
+    (tmp_path / ".claude" / "notes.md").write_text(BANNED, encoding="utf-8")
+    assert ".claude/notes.md" in writing_paths(tmp_path)

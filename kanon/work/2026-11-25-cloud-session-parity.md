@@ -152,6 +152,9 @@ CP-1 ran on 2026-11-25 in a cloud session the owner started on the "Kanon" envir
 | CP-5 | Approved | 2026-11-25 | Owner in chat: "cloud session parity fixes approved.". Transcribed by the assistant for Bwalker01; commit `7f7ecf2` plus uncommitted changes; material: item CP-5; sha256:8242b9e6b0dc31a27bddf4aebf71041a44074b70deeed3914ce5319e4db9233b |
 | CP-2 | Approved | 2026-11-25 | Owner in chat: "cloud session parity fixes approved.". Transcribed by the assistant for Bwalker01; commit `e562c89` plus uncommitted changes; material: item CP-2; sha256:6abff17d561e35c6fb0570f11336a222ad68b474dcdd2dff37b02d472e285cd6 |
 | CP-5 | Approved | 2026-11-25 | Owner in chat: "cloud session parity fixes approved.". Transcribed by the assistant for Bwalker01; commit `e562c89` plus uncommitted changes; material: item CP-5; sha256:afb01145a8f34b7818e4916453a5aa2cd25951e85ad265392876ee846123181b |
+| CP-2 | Approved on merge of pull request #15 | 2026-11-30 | https://github.com/Bwalker01/Kanon/pull/15; a code owner's review is required to merge |
+| CP-3 | Approved on merge of pull request #15 | 2026-11-30 | https://github.com/Bwalker01/Kanon/pull/15; a code owner's review is required to merge |
+| CP-5 | Approved on merge of pull request #15 | 2026-11-30 | https://github.com/Bwalker01/Kanon/pull/15; a code owner's review is required to merge |
 
 ## 6. Cost
 

@@ -131,6 +131,17 @@ CP-1 ran on 2026-11-25 in a cloud session the owner started on the "Kanon" envir
 
 **Effect on the plan.** CP-2 keeps the `GET /app` fallback and the `push` fix and adds no `installation_id`, since the token call also needs the JWT (CP-2's stated limit). Its fallback is followed by a clear message when the proxy then rejects the JWT. App sign-in from cloud sessions stays with Anthropic: A-1 of the remote-session-limits file is reported, and the 401 is new evidence for that report (owner action A-1, section 3). CP-3's setup script is not editable, so its proposal applies.
 
+### L-3 of Agent Commit Identity (Sequence Step 8 of `2026-11-25-agent-commit-identity.md`)
+
+- Read through the App on 2026-11-29: pull request #12 merged (merge commit be20c4c) by Bwalker01, whose approval was on the last commit 708768d, authored and committed by `kanon-agent[bot]`.
+- The owner reported in chat that the merge needed no bypass: "I've approved #12, it merged without need for the bypass."
+- Outcome table 1.4 of that file, row "Approval counts": the last commit's author was the cause and the fix works. Pull requests #13 and #14 (all commits by `kanon-agent[bot]`) merged the same way.
+
+### Cloud Sessions and the App Identity
+
+- Finding (live checks session, 2026-11-25; assessment from `.gitignore`): the identity lives in `.claude/settings.local.json`, which is git-ignored, so a cloud checkout does not have it and cloud sessions still commit with the identity their environment provides.
+- This plan does not cover it; a follow-up (the cloud setup script runs `kanon sync`) is for the owner to decide.
+
 ## 5. Decision
 
 | Item | Decision | Date | Basis |
@@ -144,4 +155,8 @@ CP-1 ran on 2026-11-25 in a cloud session the owner started on the "Kanon" envir
 
 ## 6. Cost
 
-Recorded when work starts.
+Window: `kanon usage --since 20186ed` (the plan commit), read 2026-11-30. The window also holds the desk dark theme, agent commit identity, verify merge history and verify follow copies work done in the same session (assessment), so this is an upper bound.
+
+| Step | Output (main) | Output (subagents) | Cache writes | Cache reads | Estimated cost |
+|---|---|---|---|---|---|
+| Plan P1 to P3, CP-1 probe, CP-2 to CP-5, R1 to R3, merge of `main` (shared window) | 212,307 | 173,807 | 2,523,074 | 66,879,387 | incomplete: $25.19 so far (Claude Code estimate, API-equivalent) |

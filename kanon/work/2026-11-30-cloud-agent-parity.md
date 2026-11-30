@@ -1,6 +1,6 @@
 ---
 type: work
-status: awaiting-approval
+status: in-progress
 updated: 2026-11-30
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-11-30
 
 > **Summary:** Cloud sessions get Kanon's full agent setup through `kanon sync` in the cloud setup script, and the Kanon App acts from
 > repository workflows started by two branch signals (plan created, ready), so no session holds the App key and ordinary pushes start no run.
-> **Decision needed:** Approve the plan (`kanon approve cloud-agent-parity --plan` or a reply), or ask for review round P4 of the P3 fixes.
+> **Decision needed:** None. Plan approved by Bwalker01 on 2026-11-30.
 
 ## 1. Plan
 
@@ -169,11 +169,13 @@ Sequence step 7 waits for this action.
 |---|---|---|---|---|---|
 | P1 | Plan (cd77086, `GITHUB_TOKEN` design) | Kritos (`kritos-reviewer` agent) | correct | G-1 to G-4 | The owner then redirected the design: the App acts from a `main`-only worker started by two branch signals. G-1 (checks not tied to the merged head) resolved by App-token events starting `check.yml`; G-2 (workflow files) by A-3 and owner-only workflow changes; G-3 by ADR-017 amending ADR-007, 014, 015 and 016; G-4 by the concurrency group, the stale-signal check and the pull after a change request. Non-blocking G-5 to G-16 applied or recorded in 1.1, 1.3 and 1.5 (G-8, G-10 and G-16 no longer apply: no frontmatter field, no Actions pull request setting). |
 | P2 | Plan rewrite (1042352) | Kritos (`kritos-reviewer` agent) | correct | G-17 to G-20 | G-17: the worker checks event, conclusion, repository and branch, validates branch and SHA, passes event values through `env:` and reads every setting from `main`. G-18: every handled `ready` branch is deleted in every outcome. G-19: the worker does nothing outside workflow mode; `kanon init` writes workflows only on request. G-20: A-4 gives the route and the check. Non-blocking G-21 to G-30 applied; the owner's later-scope items added to 1.5. |
-| P3 | P2 fixes (2fd5e95) | Kritos (`kritos-reviewer` agent) | correct | G-31 | Round limit reached. G-31: every worker run ends with the `ready` sweep, so a dropped pending run loses no signal. Non-blocking G-32 (plumbing push set-up, full history, CA-1 wording), G-33 (A-4 by pull request and bypass merge), G-34 (no duplicate record row), G-35 (sign-in exception; pull before every signal), G-36 (patterns for listed branches), G-37 (`mode` from `origin/main`), G-38 (identity and ADR-015 wording), G-39 (proxy item limited to documented settings), G-40 (status note moved out of the list) and G-41 (long rows split) applied. These fixes were not independently reviewed: owner decides between approving the plan and a round P4. |
+| P3 | P2 fixes (2fd5e95) | Kritos (`kritos-reviewer` agent) | correct | G-31 | Round limit reached. G-31: every worker run ends with the `ready` sweep, so a dropped pending run loses no signal. Non-blocking G-32 (plumbing push set-up, full history, CA-1 wording), G-33 (A-4 by pull request and bypass merge), G-34 (no duplicate record row), G-35 (sign-in exception; pull before every signal), G-36 (patterns for listed branches), G-37 (`mode` from `origin/main`), G-38 (identity and ADR-015 wording), G-39 (proxy item limited to documented settings), G-40 (status note moved out of the list) and G-41 (long rows split) applied. These fixes were not independently reviewed: owner decides between approving the plan and a round P4.. Owner reviewed 2026-11-30 |
 
 ## 5. Decision
 
-Pending.
+| Item | Decision | Date | Basis |
+|---|---|---|---|
+| Plan | Approved | 2026-11-30 | Owner in chat: "approved". Transcribed by the assistant for Bwalker01; commit `0760be3`; material: plan; sha256:1384b753ba7842ae3404f542f939780763e219408b9dbf6bce1ea9aca434d924 |
 
 ## 6. Cost
 

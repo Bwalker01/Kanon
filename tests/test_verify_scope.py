@@ -310,3 +310,35 @@ def test_all_reports_what_a_full_check_reports(merged, monkeypatch, capsys):
     assert main(["verify"]) == 0
     assert main(["verify", "--all"]) == 1
     assert WORK in capsys.readouterr().out
+
+
+# ---------------------------------------------------------------- skipped checks (verify-skipped-exceptions)
+
+@pytest.fixture
+def excepted(tmp_path):
+    """A reviewed work file that broke the plan-alone rule, covered by an accepted exception, merged."""
+    git(tmp_path, "init", "-q")
+    kinit.init(tmp_path, APPROVERS, dt.date(2026, 11, 16))
+    (tmp_path / WORK).write_text(REVIEWED, encoding="utf-8")
+    add_exception(tmp_path, WORK)
+    commit(tmp_path, "plan and review together, with an accepted exception")
+    git(tmp_path, "update-ref", "refs/remotes/origin/main", "HEAD")
+    git(tmp_path, "checkout", "-q", "-b", "feature")
+    touch(tmp_path, WORK)
+    return tmp_path
+
+
+def test_an_exception_for_a_skipped_plan_alone_check_is_not_reported(excepted):
+    assert WORK in kv.work_scope(excepted, kv.branch_base(excepted))
+    assert kv.verify(excepted) == []
+
+
+def test_another_unused_loop_exception_for_the_same_file_is_still_reported(excepted):
+    add_exception(excepted, WORK, contains="exceeds the limit")
+    assert len(unused(excepted)) == 1
+
+
+def test_all_still_applies_the_exception(excepted):
+    open_, covered = kv.verify_with_exceptions(excepted, all_files=True)
+    assert open_ == []
+    assert [(f.path, e.contains) for f, e in covered] == [(WORK, "not committed on its own")]

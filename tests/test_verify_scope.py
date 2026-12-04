@@ -129,6 +129,15 @@ def test_during_a_merge_a_file_changed_only_on_the_merge_head_side_is_checked(me
     assert WORK in paths(merged)
 
 
+def test_a_local_branch_named_origin_main_does_not_stand_in_for_the_remote(merged):  # R2, B-7
+    git(merged, "checkout", "-q", "main")
+    touch(merged, WORK)
+    commit(merged, "unpushed")
+    git(merged, "branch", "origin/main")
+    assert kv.base_ref(merged) == "refs/remotes/origin/main"
+    assert kv.branch_base(merged) != run(merged, "rev-parse", "HEAD").stdout.strip()
+
+
 # ---------------------------------------------------------------- no base
 
 def test_an_unborn_head_checks_every_work_file(tmp_path):

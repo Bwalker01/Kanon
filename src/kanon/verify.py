@@ -340,7 +340,9 @@ def branch_base(root: Path) -> str | None:
 
 
 def base_ref(root: Path) -> str | None:
-    return "origin/main" if _resolves(root, "origin/main") else "main" if _resolves(root, "main") else None
+    """The remote-tracking ref by full name, so a local branch called origin/main never stands in (R2, B-7)."""
+    remote, local = "refs/remotes/origin/main", "refs/heads/main"
+    return remote if _resolves(root, remote) else local if _resolves(root, local) else None
 
 
 def branch_work_file(root: Path) -> str | None:
@@ -548,7 +550,7 @@ def _verify(root: Path, all_files: bool = False) -> tuple[list[Finding], dict, s
     base, scope, late, merged_base = None, None, [], False
     if not all_files:
         base = branch_base(root)
-        merged_base = base is not None and base_ref(root) == "origin/main"
+        merged_base = base is not None and base_ref(root) == "refs/remotes/origin/main"
         if base is not None:
             scope = work_scope(root, base)
         elif is_shallow(root):  # P3, H-16
@@ -575,6 +577,8 @@ def _verify(root: Path, all_files: bool = False) -> tuple[list[Finding], dict, s
                 continue  # merged earlier and verified then (verify-shallow-clone)
             findings += check_document(rel, text)
             # Only a base on origin/main has merged; a local main base may be HEAD's own commit (R1, B-1).
+            # Limit: a work file renamed on the branch is not found at the base under its new name, so its
+            # full history is read, and a shallow boundary can still cut it (R1, B-3).
             at_base = text_at(root, base, rel) if base and merged_base else None
             # A Plan filled at the base passed the plan-alone check when it merged (P3, H-14).
             history = None if at_base and plan_is_filled(at_base) else (lambda rel=rel: history_of(root, rel))

@@ -6,7 +6,7 @@ updated: 2026-12-04
 
 # Verify Skipped Exceptions
 
-> **Summary:** Since verify-shallow-clone, a branch that edits an older work file skips its plan-alone check, so an accepted exception for that check is reported as unused and `kanon verify` fails (O-1). The fix stops reporting it.
+> **Summary:** Since verify-shallow-clone, a branch that edits an older work file skips its plan-alone check, so an accepted exception for that check is reported as unused and `kanon verify` fails. The fix stops reporting it.
 > **Decision needed:** Approve the plan (`kanon approve verify-skipped-exceptions --plan` or a reply).
 
 ## 1. Plan
@@ -14,7 +14,7 @@ updated: 2026-12-04
 | Field | Value |
 |---|---|
 | Output | `src/kanon/verify.py` (`_verify` records the work files whose plan-alone check was skipped; `verify_with_exceptions` and `_exception_checked` use that set); tests in `tests/test_verify_scope.py` |
-| Inputs | Observed failure on branch `kanon/merged-work-cleanup`, 2026-12-04: editing `kanon/work/2026-11-16-phase-1-plan.md` gave `exception for kanon/work/2026-11-16-phase-1-plan.md (loop) matches nothing; remove it`; `kanon verify --all` passed. Report "State of Kanon", O-1. |
+| Inputs | Observed failure on branch `kanon/merged-work-cleanup`, 2026-12-04: editing `kanon/work/2026-11-16-phase-1-plan.md` gave `exception for kanon/work/2026-11-16-phase-1-plan.md (loop) matches nothing; remove it`; `kanon verify --all` passed. |
 | Acceptance | See 1.2 |
 | Creator | Claude (assistant) |
 | Reviewer | Kritos (independent) |
@@ -24,11 +24,12 @@ updated: 2026-12-04
 | Part | Choice |
 |---|---|
 | Cause | `_verify` passes `history=None` when the work file's Plan was filled at a base on `origin/main` (verify-shallow-clone, H-14), so `check_work_file` never produces the plan-alone finding. An accepted exception that covers that finding then matches nothing, and `_exception_checked` reports it because the file is in scope. |
-| Change | `_verify` returns, with the scope, the set of work files whose plan-alone check was skipped. An unused exception is not reported when its path is in that set, its rule is `loop`, and its `contains` text occurs in the plan-alone message. The message becomes a module constant so the match cannot drift. |
+| Change | `_verify` returns, with the scope, the set of work files whose plan-alone check was skipped: those where `history` is None because of the base shortcut and whose Review is not the placeholder, so the check would otherwise have run (P1, E-1). An unused exception is not reported when its path is in that set, its rule is `loop`, and its `contains` text occurs in the plan-alone message under the same case-insensitive rule as `AcceptedException.covers`, by building that finding and calling `covers` (E-2). The message becomes a module constant so the match cannot drift. |
+| Alternatives | Rejected (E-3): not taking the shortcut when an exception names the file, or treating the skipped check as passed only when no exception covers it. Both read the full history again, which brings back the shallow-boundary cut that verify-shallow-clone removed and its cost. The chosen change is safe because the plan-alone result is fixed by history that already merged. |
 | Unchanged | Every other unused exception is still reported, including other `loop` exceptions for the same file (round limits, Creator and Reviewer) and exceptions whose path no longer exists. `kanon verify --all` reads full history and still uses the exception. No rule changes. |
-| Not covered | The cited-merges shortcut (`known=`) can also suppress an approval finding; no accepted exception covers one today, so it is recorded as a limit only. |
+| Not covered | The cited-merges shortcut (`known=`) can also suppress an approval finding, and an approval exception would then be reported as "matches nothing" in the same way; no accepted exception covers an approval finding today (`kanon.toml` holds two `loop` exceptions), so it is recorded as a limit only (E-6). |
 | Branches | Plan branch `kanon/verify-skipped-exceptions/plan` from `main` at b934a18. One item, `VE-1`. The cloud session may push this branch only with the owner's permission, and the App cannot sign in here (L-005), so the owner opens the pull request. |
-| Sequence | 1. Kritos passes the plan. 2. The owner approves it. 3. VE-1 built and reviewed by Kritos. 4. Branch pushed; the owner opens and merges the pull request. 5. The held group C record (stash on `kanon/phase-1-group-c`) is committed on a branch from the new `main`. |
+| Sequence | 1. Kritos passes the plan. 2. The owner approves it. 3. VE-1 built and reviewed by Kritos. 4. Branch pushed; the owner opens and merges the pull request. 5. After the merge, outside VE-1: the held group C record (stash on `kanon/phase-1-group-c`) is committed on a branch from the new `main`, confirmed by `kanon verify` at that commit (E-5). |
 
 ### 1.2 Acceptance
 
@@ -36,8 +37,8 @@ updated: 2026-12-04
 |---|---|
 | On a branch from `origin/main` that edits an older work file with an accepted plan-alone exception, `kanon verify` reports nothing for that exception | Test that fails on the current code |
 | On the same branch, an unused `loop` exception for that file whose text does not match the plan-alone message is still reported | Test |
+| An unused plan-alone exception for an in-scope file whose Review is still the placeholder is still reported | Existing `test_an_unused_exception_for_an_in_scope_work_file_is_reported` passes unchanged (E-1) |
 | `kanon verify --all` on that branch still applies the exception (listed as covered) | Test |
-| The held group C record commits on a branch from `main` with the fix | `kanon verify` output at commit |
 | `uv run pytest -q`, `uv run kanon verify` and `uv run kanon verify --all` pass | Command output |
 
 ### 1.3 Work Items
@@ -54,7 +55,9 @@ updated: 2026-12-04
 
 ## 3. Review
 
-Not yet reviewed.
+| Round | Items | Reviewer | Verdict | Blocking | Outcome |
+|---|---|---|---|---|---|
+| P1 | Plan (04601eb) | Kritos (`kritos-reviewer` agent) | correct | E-1 | Cause reproduced in a probe worktree (removed afterwards by the assistant, since the guard blocks the reviewer's removals). E-1: the skipped set holds only files whose Review is filled, with an acceptance row for the existing in-scope test. Non-blocking E-2 (case-insensitive match through `covers`), E-3 (alternatives recorded), E-4 (uncommitted source dropped), E-5 (group C commit moved to the Sequence) and E-6 (limit symptom stated) applied. |
 
 ## 4. Decision
 

@@ -1,6 +1,6 @@
 ---
 type: work
-status: awaiting-approval
+status: in-progress
 updated: 2026-12-04
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-12-04
 
 > **Summary:** `kanon verify` checks every work file's history on each run, which is slow and fails in shallow cloud clones. It is changed to check
 > only the work files the current branch changes or is named for; older work files count as verified when they merged (owner, 2026-12-02).
-> **Decision needed:** Accept VS-1 for a pull request (R2 passed; the B-7 fix after it is unreviewed) or ask for round R3; then A-1.
+> **Decision needed:** None. The owner accepted VS-1 on 2026-12-04; the merge of the pull request approves the result.
 
 ## 1. Plan
 
@@ -92,6 +92,7 @@ updated: 2026-12-04
 | Item | Decision | Date | Basis |
 |---|---|---|---|
 | Plan | Approved | 2026-12-04 | Owner in chat: "I approve.". Transcribed by the assistant for Bwalker01; commit `70e6083`; material: plan; sha256:e523d34ce4b4aea74a29e85f73e86866d52383f409e2ee3890709336f92c7860 |
+| VS-1 | Approved | 2026-12-04 | Owner in chat: "1. accepted.". Transcribed by the assistant for Bwalker01; commit `7aa72a4`; material: item VS-1; sha256:e92df7a7318701a7129ed6c1788718578e585bcfc0172c1725249ee5d08e3ba9 |
 
 ## 6. Cost
 

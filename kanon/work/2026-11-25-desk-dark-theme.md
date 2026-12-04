@@ -1,14 +1,14 @@
 ---
 type: work
-status: awaiting-approval
-updated: 2026-11-25
+status: complete
+updated: 2026-12-04
 ---
 
 # Desk Dark Theme
 
 > **Summary:** The Desk (`kanon/local/desk.html`) uses its dark palette by default, since the Claude app's browser
 > pane renders local files in light mode and so never showed the existing dark media query.
-> **Decision needed:** View the dark Desk (A-1), then merge the App's pull request; the merge approves the plan and the result.
+> **Decision needed:** None. The owner merged pull request #11, which approves the result; closed 2026-12-04.
 
 ## 1. Plan
 

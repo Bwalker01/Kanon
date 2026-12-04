@@ -1,14 +1,14 @@
 ---
 type: work
-status: in-progress
-updated: 2026-11-25
+status: complete
+updated: 2026-12-04
 ---
 
 # Agent Commit Identity
 
 > **Summary:** Part of Phase 1 completion: agents commit as the Kanon App (`kanon-agent[bot]`), so the owner's review of an
 > App pull request counts and merging needs no bypass. `kanon sync` sets the identity for agent sessions only.
-> **Decision needed:** None. Plan approved by Bwalker01 on 2026-11-25.
+> **Decision needed:** None. The owner merged pull request #12, which approves the result; closed 2026-12-04.
 
 ## 1. Plan
 

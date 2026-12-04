@@ -1,13 +1,13 @@
 ---
 type: work
-status: awaiting-approval
+status: in-progress
 updated: 2026-12-04
 ---
 
 # Verify Skipped Exceptions
 
 > **Summary:** Since verify-shallow-clone, a branch that edits an older work file skips its plan-alone check, so an accepted exception for that check is reported as unused and `kanon verify` fails. The fix stops reporting it.
-> **Decision needed:** Approve the plan (`kanon approve verify-skipped-exceptions --plan` or a reply).
+> **Decision needed:** None. Plan approved by Bwalker01 on 2026-12-04.
 
 ## 1. Plan
 
@@ -62,7 +62,9 @@ updated: 2026-12-04
 
 ## 4. Decision
 
-Pending.
+| Item | Decision | Date | Basis |
+|---|---|---|---|
+| Plan | Approved | 2026-12-04 | Owner in chat: "approve verify-skipped-exceptions". Transcribed by the assistant for Bwalker01; commit `94277fe`; material: plan; sha256:8817e760983954fea78f78e2e238286ae9ba88bcd0609bbd29b7d783b65bd47f |
 
 ## 5. Cost
 

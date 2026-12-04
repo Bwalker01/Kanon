@@ -314,6 +314,71 @@ def changed_files(root: Path, commit: str) -> list[str]:
     return [f for f in _git(root, "show", "--name-only", "--format=", commit).split("\n") if f]
 
 
+# ---------------------------------------------------------------- branch scope
+
+BASE_MISSING = ("the branch base is not in this clone; "
+                "run git fetch --unshallow origin main:refs/remotes/origin/main")
+
+
+def is_shallow(root: Path) -> bool:
+    """Whether the clone is shallow; False outside Git."""
+    return _git(root, "rev-parse", "--is-shallow-repository").strip() == "true"
+
+
+def _resolves(root: Path, ref: str) -> bool:
+    return subprocess.run(["git", "rev-parse", "--verify", "-q", f"{ref}^{{commit}}"], cwd=root,
+                          capture_output=True, text=True).returncode == 0
+
+
+def branch_base(root: Path) -> str | None:
+    """`git merge-base HEAD origin/main`, or with `main` when `origin/main` does not exist (P3, H-17).
+
+    None when neither exists, HEAD is unborn, or the merge base is not in the clone.
+    """
+    ref = base_ref(root)
+    return _git(root, "merge-base", "HEAD", ref).strip() or None if ref else None
+
+
+def base_ref(root: Path) -> str | None:
+    """The remote-tracking ref by full name, so a local branch called origin/main never stands in (R2, B-7)."""
+    remote, local = "refs/remotes/origin/main", "refs/heads/main"
+    return remote if _resolves(root, remote) else local if _resolves(root, local) else None
+
+
+def branch_work_file(root: Path) -> str | None:
+    """The work file named by a branch `kanon/<topic>` or `kanon/<topic>/<anything>` (P3, H-22)."""
+    branch = _git(root, "symbolic-ref", "--short", "-q", "HEAD").strip()
+    match = re.fullmatch(r"kanon/([^/]+)(?:/.*)?", branch)
+    if not match:
+        return None
+    found = sorted((root / "kanon" / "work").glob(f"*-{match.group(1)}.md"))
+    named = [p for p in found if re.fullmatch(r"\d{4}-\d{2}-\d{2}-" + re.escape(match.group(1)), p.stem)]
+    return named[0].relative_to(root).as_posix() if named else None
+
+
+def _names(output: str) -> set[str]:
+    return {line for line in output.split("\n") if line.startswith("kanon/work/")}
+
+
+def work_scope(root: Path, base: str) -> set[str]:
+    """Work files changed between the base and HEAD, staged, unstaged, untracked, changed on a merge
+    head's side, or named by the branch."""
+    scope = _names(_git(root, "diff", "--name-only", base, "HEAD", "--", "kanon/work"))
+    scope |= _names(_git(root, "diff", "--name-only", "HEAD", "--", "kanon/work"))  # staged and unstaged
+    scope |= _names(_git(root, "ls-files", "--others", "--exclude-standard", "--", "kanon/work"))
+    for head in merge_heads(root):  # P3, H-18
+        scope |= _names(_git(root, "diff", "--name-only", f"{base}...{head}", "--", "kanon/work"))
+    named = branch_work_file(root)
+    if named:
+        scope.add(named)
+    return scope
+
+
+def text_at(root: Path, commit: str, rel: str) -> str | None:
+    shown = subprocess.run(["git", "show", f"{commit}:{rel}"], cwd=root, capture_output=True, text=True)
+    return shown.stdout if shown.returncode == 0 else None
+
+
 # ---------------------------------------------------------------- review list
 
 def check_decision_needed(rel: str, text: str) -> list[Finding]:
@@ -414,14 +479,19 @@ def load_exceptions(settings: dict) -> tuple[list[AcceptedException], list[Findi
 
 # ---------------------------------------------------------------- instance
 
-def verify(root: Path) -> list[Finding]:
-    findings, _ = verify_with_exceptions(root)
+def verify(root: Path, all_files: bool = False) -> list[Finding]:
+    findings, _ = verify_with_exceptions(root, all_files=all_files)
     return findings
 
 
-def verify_with_exceptions(root: Path) -> tuple[list[Finding], list[tuple[Finding, AcceptedException]]]:
-    """Return (open findings, findings covered by an accepted exception)."""
-    findings, settings = _verify(root)
+def verify_with_exceptions(root: Path, all_files: bool = False
+                           ) -> tuple[list[Finding], list[tuple[Finding, AcceptedException]]]:
+    """Return (open findings, findings covered by an accepted exception).
+
+    Work-file checks cover only the work files in the branch's scope (verify-shallow-clone); all_files
+    checks every work file. Older work files count as verified when they merged.
+    """
+    findings, settings, scope, late = _verify(root, all_files)
     accepted, problems = load_exceptions(settings)
     open_, covered, used = list(problems), [], set()
     for finding in findings:
@@ -432,11 +502,20 @@ def verify_with_exceptions(root: Path) -> tuple[list[Finding], list[tuple[Findin
         else:
             open_.append(finding)
     open_ += [Finding("kanon/kanon.toml", 1, "settings", f"exception for {e.path} ({e.rule}) matches nothing; remove it")
-              for e in accepted if e not in used]
-    return open_, covered
+              for e in accepted if e not in used and _exception_checked(root, e.path, scope)]
+    return open_ + late, covered  # late findings come after exceptions, so none can cover them (P3, H-16)
 
 
-def check_approvals(rel: str, text: str, settings: dict, merged: set[int] | None = None) -> list[Finding]:
+def _exception_checked(root: Path, path: str, scope: set[str] | None) -> bool:
+    """Whether an unused exception is reported: always when its path is gone (P3, H-20); for a work
+    file, only when that file was checked this run."""
+    if scope is None or not path.startswith("kanon/work/") or not (root / path).exists():
+        return True
+    return path in scope
+
+
+def check_approvals(rel: str, text: str, settings: dict, merged: set[int] | None = None,
+                    known: set[int] | None = None) -> list[Finding]:
     """P1-05: the latest approval still matches its hash and names a listed approver."""
     from kanon.approve import check
     meta, _ = split_frontmatter(text)
@@ -445,13 +524,14 @@ def check_approvals(rel: str, text: str, settings: dict, merged: set[int] | None
     approvers = settings.get("kanon", {}).get("approvers", [])
     approvers = [a for a in approvers if isinstance(a, str)] if isinstance(approvers, list) else []
     return [Finding(rel, line, "approval", message)
-            for line, message in check(text, approvers, meta.get("status"), merged)]
+            for line, message in check(text, approvers, meta.get("status"), merged, known=known)]
 
 
-def _verify(root: Path) -> tuple[list[Finding], dict]:
+def _verify(root: Path, all_files: bool = False) -> tuple[list[Finding], dict, set[str] | None, list[Finding]]:
+    """(findings, settings, work-file scope or None for every file, findings no exception may cover)."""
     kanon = root / "kanon"
     if not kanon.is_dir():
-        return [Finding("kanon", 0, "layout", "no kanon/ folder; run kanon init")], {}
+        return [Finding("kanon", 0, "layout", "no kanon/ folder; run kanon init")], {}, None, []
     findings: list[Finding] = []
     settings: dict = {}
     settings_path = kanon / "kanon.toml"
@@ -467,6 +547,17 @@ def _verify(root: Path) -> tuple[list[Finding], dict]:
     limit = settings.get("kanon", {}).get("review_round_limit", 3)
     limit = limit if isinstance(limit, int) and not isinstance(limit, bool) and limit > 0 else 3
 
+    base, scope, late, merged_base = None, None, [], False
+    if not all_files:
+        base = branch_base(root)
+        merged_base = base is not None and base_ref(root) == "refs/remotes/origin/main"
+        if base is not None:
+            scope = work_scope(root, base)
+        elif is_shallow(root):  # P3, H-16
+            scope = set()
+            late.append(Finding(".git", 0, "history", BASE_MISSING))
+        # no base and not shallow (unborn HEAD, another default branch): every work file (P3, H-15)
+
     seen_topics: dict[str, str] = {}
     merged: set[int] | None = None
     for path in sorted((kanon / "work").glob("*.md")):
@@ -481,16 +572,26 @@ def _verify(root: Path) -> tuple[list[Finding], dict]:
         if rel.startswith("kanon/local/"):
             continue  # generated views, never committed
         text = path.read_text(encoding="utf-8")
-        findings += check_document(rel, text)
         if rel.startswith("kanon/work/"):
-            findings += check_work_file(rel, text, limit, lambda rel=rel: history_of(root, rel),
-                                        lambda commit: changed_files(root, commit))
+            if scope is not None and rel not in scope:
+                continue  # merged earlier and verified then (verify-shallow-clone)
+            findings += check_document(rel, text)
+            # Only a base on origin/main has merged; a local main base may be HEAD's own commit (R1, B-1).
+            # Limit: a work file renamed on the branch is not found at the base under its new name, so its
+            # full history is read, and a shallow boundary can still cut it (R1, B-3).
+            at_base = text_at(root, base, rel) if base and merged_base else None
+            # A Plan filled at the base passed the plan-alone check when it merged (P3, H-14).
+            history = None if at_base and plan_is_filled(at_base) else (lambda rel=rel: history_of(root, rel))
+            findings += check_work_file(rel, text, limit, history, lambda commit: changed_files(root, commit))
             findings += check_decision_needed(rel, text)
             findings += check_actions(rel, text)
             if merged is None:
                 from kanon.approve import merged_pull_requests
                 merged = merged_pull_requests(root)
-            findings += check_approvals(rel, text, settings, merged)
+            from kanon.approve import cited_merges
+            findings += check_approvals(rel, text, settings, merged, cited_merges(at_base) if at_base else None)
+            continue
+        findings += check_document(rel, text)
 
     # Hand-written instruction files are checked; generated ones are checked through their sources.
     from kanon.sync import GENERATED, is_generated
@@ -511,12 +612,13 @@ def _verify(root: Path) -> tuple[list[Finding], dict]:
     tracked = set(_git(root, "ls-files", "--", *GENERATED, "kanon/local").split())
     findings += [Finding(rel, 1, "privacy", "generated agent file is committed; remove it with git rm --cached")
                  for rel in sorted(tracked)]
-    return findings, settings
+    return findings, settings, scope, late
 
 
 HOOK = """#!/bin/sh
 # Installed by kanon init. Runs Kanon's checks on the working tree before each commit.
 # Limits: it checks files on disk, not only the staged changes; 'git commit --no-verify' skips it.
+# Work files are checked only when the branch changes or names them; 'kanon verify --all' checks every one.
 # In Kanon's own repository, use the version being developed, never a stale global install.
 if grep -q '^name = "kanon-engine"' pyproject.toml 2>/dev/null && command -v uv >/dev/null 2>&1; then
   exec uv run --quiet kanon verify

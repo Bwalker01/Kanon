@@ -383,7 +383,7 @@ def test_verify_prints_the_stale_install_note_without_changing_its_exit_code(tmp
     from kanon import cli
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(cli.init_module, "repo_root", lambda cwd: tmp_path)
-    monkeypatch.setattr(cli.verify, "verify_with_exceptions", lambda root: (findings, []))
+    monkeypatch.setattr(cli.verify, "verify_with_exceptions", lambda root, all_files=False: (findings, []))
     for stale, note in ((None, False), ("the installed kanon differs", True)):
         monkeypatch.setattr(cli.sync_module, "stale_install", lambda root, s=stale: s)
         code = cli.main(["verify"])

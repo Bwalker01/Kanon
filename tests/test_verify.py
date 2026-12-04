@@ -74,8 +74,8 @@ def repo(tmp_path):
     return tmp_path
 
 
-def rules(repo):
-    return [(f.path, f.rule, f.message) for f in kv.verify(repo)]
+def rules(repo, all_files=False):
+    return [(f.path, f.rule, f.message) for f in kv.verify(repo, all_files=all_files)]
 
 
 def test_a_correct_instance_passes(repo):
@@ -89,8 +89,8 @@ def edit(repo, rel, old, new):
     path.write_text(text.replace(old, new, 1), encoding="utf-8")
 
 
-def only(repo, rule, fragment):
-    found = rules(repo)
+def only(repo, rule, fragment, all_files=False):
+    found = rules(repo, all_files)
     assert len(found) == 1, found
     assert found[0][1] == rule and fragment in found[0][2], found
 
@@ -125,17 +125,17 @@ def test_review_without_an_earlier_plan_fails(tmp_path):
     kinit.init(tmp_path, APPROVERS, dt.date(2026, 11, 16))
     (tmp_path / WORK).write_text(REVIEWED, encoding="utf-8")
     commit(tmp_path, "plan and review together")
-    only(tmp_path, "loop", "not committed on its own")
+    only(tmp_path, "loop", "not committed on its own", all_files=True)
 
 
 def test_an_accepted_exception_covers_only_its_finding(tmp_path):
     test_review_without_an_earlier_plan_fails(tmp_path)
     with (tmp_path / "kanon/kanon.toml").open("a", encoding="utf-8") as f:
         f.write(f'\n[[verify.exceptions]]\npath = "{WORK}"\nrule = "loop"\ncontains = "not committed on its own"\nreason = "Record written after the work."\n')
-    open_, covered = kv.verify_with_exceptions(tmp_path)
+    open_, covered = kv.verify_with_exceptions(tmp_path, all_files=True)
     assert open_ == [] and len(covered) == 1
     edit(tmp_path, WORK, "A file", "A seamless file")
-    assert [f.rule for f in kv.verify(tmp_path)] == ["writing"]
+    assert [f.rule for f in kv.verify(tmp_path, all_files=True)] == ["writing"]
 
 
 def test_an_incomplete_exception_is_itself_a_problem(repo):
@@ -239,7 +239,7 @@ def test_a_bare_template_plan_does_not_count_as_a_plan(tmp_path):
     (tmp_path / "src.py").write_text("x = 1\n", encoding="utf-8")
     path.write_text(REVIEWED, encoding="utf-8")
     commit(tmp_path, "plan, build and review together")
-    found = rules(tmp_path)
+    found = rules(tmp_path, all_files=True)
     assert any("not committed on its own" in m for _, _, m in found), found
 
 
@@ -251,7 +251,7 @@ def test_plan_committed_with_build_files_fails(tmp_path):
     commit(tmp_path, "plan and build together")
     (tmp_path / WORK).write_text(REVIEWED, encoding="utf-8")
     commit(tmp_path, "review")
-    only(tmp_path, "loop", "not committed on its own")
+    only(tmp_path, "loop", "not committed on its own", all_files=True)
 
 
 @pytest.mark.parametrize("doc_type,limit", [("decision", 60), ("standard", 150)])
@@ -347,7 +347,7 @@ def test_an_empty_output_row_means_the_plan_is_not_filled(tmp_path):
     (tmp_path / "src.py").write_text("x = 1\n", encoding="utf-8")
     (tmp_path / WORK).write_text(REVIEWED, encoding="utf-8")
     commit(tmp_path, "output, build and review together")
-    only(tmp_path, "loop", "not committed on its own")
+    only(tmp_path, "loop", "not committed on its own", all_files=True)
 
 
 def test_archive_exemption_is_only_for_the_top_level_archive(repo):

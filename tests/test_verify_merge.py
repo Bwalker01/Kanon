@@ -20,7 +20,7 @@ def run(repo, *args):
 
 
 def loop_findings(root, rel):
-    return [f for f in kv.verify(root) if f.path == rel and f.rule == "loop"]
+    return [f for f in kv.verify(root, all_files=True) if f.path == rel and f.rule == "loop"]
 
 
 def conflicting_merge(repo, side_work):

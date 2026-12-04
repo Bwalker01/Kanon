@@ -246,6 +246,27 @@ def test_an_edited_work_file_keeps_its_merged_approval_without_the_merge_commit(
     assert any(f.rule == "approval" for f in kv.verify(tmp_path, all_files=True))
 
 
+def test_on_a_local_main_without_origin_the_plan_alone_check_still_runs(tmp_path):  # R1, B-1
+    git(tmp_path, "init", "-q")
+    kinit.init(tmp_path, APPROVERS, dt.date(2026, 11, 16))
+    (tmp_path / WORK).write_text(PLAN_ONLY, encoding="utf-8")
+    (tmp_path / "src.py").write_text("x = 1\n", encoding="utf-8")
+    commit(tmp_path, "plan and build together")
+    (tmp_path / WORK).write_text(REVIEWED, encoding="utf-8")
+    assert any("not committed on its own" in f.message for f in kv.verify(tmp_path))
+
+
+def test_on_a_local_main_without_origin_an_on_merge_row_is_not_taken_as_merged(tmp_path):  # R1, B-1
+    git(tmp_path, "init", "-q")
+    kinit.init(tmp_path, APPROVERS, dt.date(2026, 11, 16))
+    (tmp_path / WORK).write_text(PLAN_ONLY, encoding="utf-8")
+    commit(tmp_path, "plan alone")
+    (tmp_path / WORK).write_text(ON_MERGE, encoding="utf-8")
+    commit(tmp_path, "an on-merge row with no merge")
+    touch(tmp_path, WORK)
+    assert any(f.rule == "approval" for f in kv.verify(tmp_path))
+
+
 # ---------------------------------------------------------------- exceptions
 
 def add_exception(repo, path, contains="not committed on its own"):

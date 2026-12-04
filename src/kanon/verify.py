@@ -335,10 +335,12 @@ def branch_base(root: Path) -> str | None:
 
     None when neither exists, HEAD is unborn, or the merge base is not in the clone.
     """
-    ref = "origin/main" if _resolves(root, "origin/main") else "main" if _resolves(root, "main") else None
-    if ref is None:
-        return None
-    return _git(root, "merge-base", "HEAD", ref).strip() or None
+    ref = base_ref(root)
+    return _git(root, "merge-base", "HEAD", ref).strip() or None if ref else None
+
+
+def base_ref(root: Path) -> str | None:
+    return "origin/main" if _resolves(root, "origin/main") else "main" if _resolves(root, "main") else None
 
 
 def branch_work_file(root: Path) -> str | None:
@@ -360,8 +362,7 @@ def work_scope(root: Path, base: str) -> set[str]:
     """Work files changed between the base and HEAD, staged, unstaged, untracked, changed on a merge
     head's side, or named by the branch."""
     scope = _names(_git(root, "diff", "--name-only", base, "HEAD", "--", "kanon/work"))
-    scope |= _names(_git(root, "diff", "--name-only", "HEAD", "--", "kanon/work"))
-    scope |= _names(_git(root, "diff", "--name-only", "--cached", "--", "kanon/work"))
+    scope |= _names(_git(root, "diff", "--name-only", "HEAD", "--", "kanon/work"))  # staged and unstaged
     scope |= _names(_git(root, "ls-files", "--others", "--exclude-standard", "--", "kanon/work"))
     for head in merge_heads(root):  # P3, H-18
         scope |= _names(_git(root, "diff", "--name-only", f"{base}...{head}", "--", "kanon/work"))
@@ -544,9 +545,10 @@ def _verify(root: Path, all_files: bool = False) -> tuple[list[Finding], dict, s
     limit = settings.get("kanon", {}).get("review_round_limit", 3)
     limit = limit if isinstance(limit, int) and not isinstance(limit, bool) and limit > 0 else 3
 
-    base, scope, late = None, None, []
+    base, scope, late, merged_base = None, None, [], False
     if not all_files:
         base = branch_base(root)
+        merged_base = base is not None and base_ref(root) == "origin/main"
         if base is not None:
             scope = work_scope(root, base)
         elif is_shallow(root):  # P3, H-16
@@ -572,7 +574,8 @@ def _verify(root: Path, all_files: bool = False) -> tuple[list[Finding], dict, s
             if scope is not None and rel not in scope:
                 continue  # merged earlier and verified then (verify-shallow-clone)
             findings += check_document(rel, text)
-            at_base = text_at(root, base, rel) if base else None
+            # Only a base on origin/main has merged; a local main base may be HEAD's own commit (R1, B-1).
+            at_base = text_at(root, base, rel) if base and merged_base else None
             # A Plan filled at the base passed the plan-alone check when it merged (P3, H-14).
             history = None if at_base and plan_is_filled(at_base) else (lambda rel=rel: history_of(root, rel))
             findings += check_work_file(rel, text, limit, history, lambda commit: changed_files(root, commit))

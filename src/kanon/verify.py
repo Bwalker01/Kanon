@@ -508,7 +508,7 @@ def verify_with_exceptions(root: Path, all_files: bool = False
 
 
 def _exception_checked(root: Path, exception: AcceptedException, scope: set[str] | None,
-                       skipped: set[str] = frozenset()) -> bool:
+                       skipped: frozenset[str] | set[str] = frozenset()) -> bool:
     """Whether an unused exception is reported: always when its path is gone (P3, H-20); for a work
     file, only when that file was checked this run, and not when it covers the plan-alone check that
     the branch base skipped for that file (verify-skipped-exceptions)."""

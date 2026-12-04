@@ -59,6 +59,9 @@ updated: 2026-12-04
 |---|---|---|---|---|---|
 | P1 | Plan (04601eb) | Kritos (`kritos-reviewer` agent) | correct | E-1 | Cause reproduced in a probe worktree (removed afterwards by the assistant, since the guard blocks the reviewer's removals). E-1: the skipped set holds only files whose Review is filled, with an acceptance row for the existing in-scope test. Non-blocking E-2 (case-insensitive match through `covers`), E-3 (alternatives recorded), E-4 (uncommitted source dropped), E-5 (group C commit moved to the Sequence) and E-6 (limit symptom stated) applied. |
 | P2 | P1 fixes (b9d0ffb) | Kritos (`kritos-reviewer` agent) | pass | None | E-1 closed; E-2 to E-6 applied accurately. Non-blocking E-7 (Review read from the current text) and E-8 (acceptance row 1 names a reviewed file) applied. |
+| R1 | VE-1 (367ae6f) | Kritos (`kritos-reviewer` agent) | pass | None | 737 passed; every acceptance row met; both behavioural tests fail on 367ae6f^. Non-blocking E-9 and E-10 recorded as limits in 1.1; E-11 (type hint) fixed. The reviewer's probe clone and scratchpad folders were removed by the assistant. |
+
+- Limits found in review R1: a stale plan-alone exception for a skipped file, including one added on the branch, is caught only by `kanon verify --all`, which CI does not run (E-9); a `loop` exception whose text also occurs in the plan-alone message, such as "and review", is hidden on a skipped file too (E-10).
 
 ## 4. Decision
 
@@ -68,4 +71,4 @@ updated: 2026-12-04
 
 ## 5. Cost
 
-Recorded when work starts.
+Window: `kanon usage --since 04601eb` (the plan commit), read 2026-12-04: main session 12,240 output tokens and 5,910,141 cache reads; subagents 20,858 output tokens and 667,538 cache reads; Claude Code's estimate, incomplete, $1.63 (API-equivalent). The window also holds the cleanup and report work of the same session (assessment), so this is an upper bound.

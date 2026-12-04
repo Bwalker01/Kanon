@@ -1,6 +1,6 @@
 ---
 type: work
-status: in-progress
+status: awaiting-approval
 updated: 2026-12-04
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-12-04
 
 > **Summary:** `kanon verify` checks every work file's history on each run, which is slow and fails in shallow cloud clones. It is changed to check
 > only the work files the current branch changes or is named for; older work files count as verified when they merged (owner, 2026-12-02).
-> **Decision needed:** None. Plan approved by Bwalker01 on 2026-12-04.
+> **Decision needed:** Accept VS-1 for a pull request (R2 passed; the B-7 fix after it is unreviewed) or ask for round R3; then A-1.
 
 ## 1. Plan
 
@@ -73,6 +73,7 @@ updated: 2026-12-04
 
 | ID | Action | Assignee | Blocks | Done |
 |---|---|---|---|---|
+| A-1 | Open the pull request. This cloud session may push only `ccr-238dbd3d-hn2b9p`, which holds the plan and VS-1 (f543d98 and the records after it). Either allow the session to push the plan branch `kanon/verify-shallow-clone/plan` and run `kanon github pr verify-shallow-clone`, or open a draft pull request from `ccr-238dbd3d-hn2b9p` yourself on GitHub. Confirmed when the pull request exists. | Bwalker01 | | no |
 
 ## 4. Review
 
@@ -81,7 +82,8 @@ updated: 2026-12-04
 | P1 | Plan (c65191a) | Kritos (`kritos-reviewer` agent) | correct | H-1 | H-1: the cloud-agent-parity script is stated as a requirement on that plan's A-2, with its path. Non-blocking H-2 (cause tested), H-3 (the `history` finding cannot be excepted), H-4 (no unused-exception findings in a shallow clone), H-5 (`merge_history` keyword; wording), H-6 (tests that nothing else is skipped), H-7 (`file://` clone), H-8 (limits), H-9 (setup line in the repository folder, non-fatal) and H-10 (record supersedes the earlier assessment) applied. |
 | P2 | P1 fixes (edd3643) | Kritos (`kritos-reviewer` agent) | pass | None | Non-blocking H-11 (`is_shallow` called once and passed into `_verify`), H-12 (False outside Git) and H-13 (A-1 may be done once the plan is approved) applied. |
 | P3 | Redirected plan (c1fa9a7) | Kritos (`kritos-reviewer` agent) | correct | H-14 to H-16 | Round limit reached. H-14: an edited older work file passes the plan-alone check if its Plan was filled at the base, and pull requests cited at the base count as merged. H-15: no base without a shallow clone checks every work file. H-16: the finding names `git fetch --unshallow origin main:refs/remotes/origin/main`. Non-blocking H-17 (merge-base on every branch), H-18 (merge range), H-19 (`all_files` keyword for rule tests), H-20 (missing-path exceptions), H-21 (hook text, help, ADR-013 line), H-22 (branch name mapping) and H-23 (Actions section kept) applied. These fixes were not independently reviewed: owner decides between approving the plan and a round P4.. Owner reviewed 2026-12-04 |
-| R1 | VS-1 (ff221a6) | Kritos (`kritos-reviewer` agent) | correct | B-1 | 731 passed; every acceptance row met; mutation runs pin each part of the logic. B-1: on a local `main` without `origin/main` the base is `HEAD`, so the base-text shortcuts (plan-alone skip, cited merges) applied to unmerged commits; they now apply only to a base on `origin/main`, with two tests that fail on ff221a6 (3260924). Non-blocking B-2 (redundant `--cached` diff removed) and B-4 (record bullet states what was observed) applied. B-3: a work file renamed on the branch reads its full history, so in a shallow clone that cuts it the H-14 protection does not apply; recorded as a limit. B-5: VS-1 was built on the cloud session's branch `ccr-238dbd3d-hn2b9p`, the only branch it may push, not on `kanon/verify-shallow-clone/VS-1`; scope is unaffected, since both changed work files changed since the base c57359e. B-6: most new tests fail on the old code first through the missing keyword; noted. |
+| R1 | VS-1 (ff221a6) | Kritos (`kritos-reviewer` agent) | correct | B-1 | 731 passed; every acceptance row met; mutation runs pin each part of the logic. B-1: with no `origin/main` the base is on local `main`, which has not merged (on `main` itself it is `HEAD`), so the base-text shortcuts (plan-alone skip, cited merges) applied to unmerged commits; they now apply only to a base on `origin/main`, with two tests that fail on ff221a6 (3260924). Non-blocking B-2 (redundant `--cached` diff removed) and B-4 (record bullet states what was observed) applied. B-3: a work file renamed on the branch reads its full history, so in a shallow clone that cuts it the H-14 protection does not apply; recorded as a limit. B-5: VS-1 was built on the cloud session's branch `ccr-238dbd3d-hn2b9p`, the only branch it may push, not on `kanon/verify-shallow-clone/VS-1`; scope is unaffected, since both changed work files changed since the base c57359e. B-6: most new tests fail on the old code first through the missing keyword; noted. |
+| R2 | R1 fixes (3260924, f6c5354) | Kritos (`kritos-reviewer` agent) | pass | None | 733 passed; B-1 closed in every case probed (detached `HEAD`, unpushed commits on `main`, branches from a local `main`); the two new tests fail on ff221a6 on their assertions. Non-blocking B-7 (a local branch named `origin/main` stood in for the remote; `base_ref` now names `refs/remotes/origin/main`, with a test), B-8 (R1 row reworded), B-9 (rename limit stated beside `at_base` in `verify.py`) and B-10 (record bullet cites `src/kanon/sync.py`) applied in f543d98 and this record; 734 passed. The B-7 change was not independently reviewed. |
 
 - Between rounds P2 and P3, the owner redirected the design (section 2): verify is scoped to the branch, A-1 is dropped, and H-1 and H-3 to H-9, H-11 and H-13 no longer apply; H-10 (record) and the `file://` method (H-7) carry over.
 
@@ -93,4 +95,4 @@ updated: 2026-12-04
 
 ## 6. Cost
 
-Recorded when work starts.
+Window: `kanon usage --since 269529b` (the restored plan commit), read 2026-12-04, covering the build and rounds R1 and R2 in the cloud session of 2026-12-04. Main session: 33,272 output tokens, 5,556,606 cache reads; subagents: 25,155 output tokens, 853,524 cache reads. No cost estimate was available in the logs. Rounds P1 to P3 ran in the earlier cloud session and were not measured.

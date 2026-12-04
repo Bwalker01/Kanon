@@ -73,7 +73,7 @@ updated: 2026-12-04
 
 | ID | Action | Assignee | Blocks | Done |
 |---|---|---|---|---|
-| A-1 | Open the pull request. This cloud session may push only `ccr-238dbd3d-hn2b9p`, which holds the plan and VS-1 (f543d98 and the records after it). Either allow the session to push the plan branch `kanon/verify-shallow-clone/plan` and run `kanon github pr verify-shallow-clone`, or open a draft pull request from `ccr-238dbd3d-hn2b9p` yourself on GitHub. Confirmed when the pull request exists. | Bwalker01 | | no |
+| A-1 | Open the draft pull request. The plan branch `kanon/verify-shallow-clone/plan` is pushed (owner's permission, 2026-12-04), but `kanon github pr` could not sign in as the App from the cloud session (the proxy rejected the App's token). On GitHub, open a draft pull request from `kanon/verify-shallow-clone/plan` into `main`, or run `kanon github pr verify-shallow-clone` on your own computer with that branch checked out. Confirmed when the pull request exists. | Bwalker01 | | no |
 
 ## 4. Review
 

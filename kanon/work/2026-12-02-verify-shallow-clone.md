@@ -1,14 +1,14 @@
 ---
 type: work
-status: awaiting-approval
-updated: 2026-12-02
+status: in-progress
+updated: 2026-12-04
 ---
 
 # Verify Scoped to the Branch
 
 > **Summary:** `kanon verify` checks every work file's history on each run, which is slow and fails in shallow cloud clones. It is changed to check
 > only the work files the current branch changes or is named for; older work files count as verified when they merged (owner, 2026-12-02).
-> **Decision needed:** Approve the plan (`kanon approve verify-shallow-clone --plan` or a reply), or ask for review round P4 of the P3 fixes.
+> **Decision needed:** None. Plan approved by Bwalker01 on 2026-12-04.
 
 ## 1. Plan
 
@@ -80,13 +80,15 @@ updated: 2026-12-02
 |---|---|---|---|---|---|
 | P1 | Plan (c65191a) | Kritos (`kritos-reviewer` agent) | correct | H-1 | H-1: the cloud-agent-parity script is stated as a requirement on that plan's A-2, with its path. Non-blocking H-2 (cause tested), H-3 (the `history` finding cannot be excepted), H-4 (no unused-exception findings in a shallow clone), H-5 (`merge_history` keyword; wording), H-6 (tests that nothing else is skipped), H-7 (`file://` clone), H-8 (limits), H-9 (setup line in the repository folder, non-fatal) and H-10 (record supersedes the earlier assessment) applied. |
 | P2 | P1 fixes (edd3643) | Kritos (`kritos-reviewer` agent) | pass | None | Non-blocking H-11 (`is_shallow` called once and passed into `_verify`), H-12 (False outside Git) and H-13 (A-1 may be done once the plan is approved) applied. |
-| P3 | Redirected plan (c1fa9a7) | Kritos (`kritos-reviewer` agent) | correct | H-14 to H-16 | Round limit reached. H-14: an edited older work file passes the plan-alone check if its Plan was filled at the base, and pull requests cited at the base count as merged. H-15: no base without a shallow clone checks every work file. H-16: the finding names `git fetch --unshallow origin main:refs/remotes/origin/main`. Non-blocking H-17 (merge-base on every branch), H-18 (merge range), H-19 (`all_files` keyword for rule tests), H-20 (missing-path exceptions), H-21 (hook text, help, ADR-013 line), H-22 (branch name mapping) and H-23 (Actions section kept) applied. These fixes were not independently reviewed: owner decides between approving the plan and a round P4. |
+| P3 | Redirected plan (c1fa9a7) | Kritos (`kritos-reviewer` agent) | correct | H-14 to H-16 | Round limit reached. H-14: an edited older work file passes the plan-alone check if its Plan was filled at the base, and pull requests cited at the base count as merged. H-15: no base without a shallow clone checks every work file. H-16: the finding names `git fetch --unshallow origin main:refs/remotes/origin/main`. Non-blocking H-17 (merge-base on every branch), H-18 (merge range), H-19 (`all_files` keyword for rule tests), H-20 (missing-path exceptions), H-21 (hook text, help, ADR-013 line), H-22 (branch name mapping) and H-23 (Actions section kept) applied. These fixes were not independently reviewed: owner decides between approving the plan and a round P4.. Owner reviewed 2026-12-04 |
 
 - Between rounds P2 and P3, the owner redirected the design (section 2): verify is scoped to the branch, A-1 is dropped, and H-1 and H-3 to H-9, H-11 and H-13 no longer apply; H-10 (record) and the `file://` method (H-7) carry over.
 
 ## 5. Decision
 
-Pending.
+| Item | Decision | Date | Basis |
+|---|---|---|---|
+| Plan | Approved | 2026-12-04 | Owner in chat: "I approve.". Transcribed by the assistant for Bwalker01; commit `70e6083`; material: plan; sha256:e523d34ce4b4aea74a29e85f73e86866d52383f409e2ee3890709336f92c7860 |
 
 ## 6. Cost
 

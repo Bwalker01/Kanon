@@ -154,6 +154,7 @@ CP-1 ran on 2026-11-25 in a cloud session the owner started on the "Kanon" envir
 
 - Finding (live checks session, 2026-11-25; assessment from `.gitignore`): the identity lives in `.claude/settings.local.json`, which is git-ignored, so a cloud checkout does not have it and cloud sessions still commit with the identity their environment provides.
 - This plan does not cover it; a follow-up (the cloud setup script runs `kanon sync`) is for the owner to decide.
+- Superseded (verify-shallow-clone, P1, H-10): the cloud session of 2026-11-30 to 2026-12-02 found that commit identity works in cloud sessions; `.claude/settings.local.json` exists there and its `env` sets `kanon-agent[bot]`. The cloud session of 2026-12-04 confirmed the same; how the file came to exist was not recorded, and cloud-agent-parity L-1 checks it directly.
 
 ## 5. Decision
 

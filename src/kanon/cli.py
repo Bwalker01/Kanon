@@ -47,7 +47,9 @@ def build_parser() -> argparse.ArgumentParser:
     pro.add_argument("--preference", action="append", default=None, help="a working preference (repeatable; replaces the list)")
     pro.add_argument("--print-env", action="store_true", help="print the profile as a KANON_PROFILE value for cloud environments")
 
-    commands.add_parser("verify", help="run Kanon's mechanical checks on this repository")
+    ver = commands.add_parser("verify", help="run Kanon's mechanical checks; work files only where the branch changes or names them")
+    ver.add_argument("--all", action="store_true", dest="all_files",
+                     help="check every work file, including those merged earlier (a full audit)")
 
     app = commands.add_parser("approve", help="approve a work file's plan or result (run by the approver)")
     app.add_argument("work", help="work file name without its date, or its path")
@@ -373,12 +375,12 @@ def run_github(args) -> int:
     return 0
 
 
-def run_verify() -> int:
+def run_verify(all_files: bool = False) -> int:
     root = init_module.repo_root(Path.cwd())
     if root is None:
         print("kanon verify: not inside a Git repository")
         return 2
-    findings, covered = verify.verify_with_exceptions(root)
+    findings, covered = verify.verify_with_exceptions(root, all_files=all_files)
     for finding in findings:
         print(finding)
     for finding, exception in covered:
@@ -429,7 +431,7 @@ def main(argv: Sequence[str] | None = None) -> int:
     if args.command == "new":
         return run_new(args)
     if args.command == "verify":
-        return run_verify()
+        return run_verify(args.all_files)
     if args.command == "usage":
         return run_usage(args)
     if args.command == "github":

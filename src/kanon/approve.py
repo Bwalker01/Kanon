@@ -309,8 +309,20 @@ def merged_pull_requests(root: Path) -> set[int]:
     return {int(n) for n in re.findall(r"^Merge pull request #(\d+) ", log, re.M)}
 
 
-def check(text: str, approvers: list[str], status: str | None, merged: set[int] | None = None) -> list[tuple[int, str]]:
-    """(line, message) for each approval problem in a work file."""
+def cited_merges(text: str) -> set[int]:
+    """Pull request numbers a work file cites in an "Approved on merge of pull request #N" row."""
+    return {int(m.group(1)) for row in decision_rows(text)
+            for m in [ON_MERGE_NUMBER.search(row.decision)] if m}
+
+
+def check(text: str, approvers: list[str], status: str | None, merged: set[int] | None = None,
+          known: set[int] | None = None) -> list[tuple[int, str]]:
+    """(line, message) for each approval problem in a work file.
+
+    known: pull requests that count as merged without a merge commit in this clone, such as those the
+    work file already cited at the branch base (verify-shallow-clone, P3, H-14).
+    """
+    merged = (merged or set()) | (known or set())
     rows = decision_rows(text)
     problems: list[tuple[int, str]] = []
     head, lines = _split(text)

@@ -11,9 +11,10 @@ updated: 2026-12-04
 
 ## L-005: Cloud Sessions Cannot Yet Hand a Pull Request to the Owner Cleanly (2026-12-04)
 
-- **Finding:** In the cloud session of 2026-12-04 the network proxy rejected the App's token, so `kanon github pr` could not open pull request #16 and the owner opened it by hand. GitHub does not let a pull request's author approve it, so the owner could not also give the code-owner review (owner, 2026-12-04).
-- **Finding:** The same session's commits, made as `kanon-agent[bot]` without a signature, show on GitHub as Unverified; the environment's stop hook asks for them to be re-authored as Claude, which would change the commits that recorded approvals cite.
-- **Rule:** Open pull requests through the App so the owner stays free to approve them; from a cloud session where the App cannot sign in, push the branch and have the owner run `kanon github pr` on their own computer. Do not re-author commits that an approval cites (`kanon/work/2026-12-02-verify-shallow-clone.md`, section 4).
+- **Finding:** In the cloud session of 2026-12-04, `kanon github pr` could not open pull request #16, so the owner opened it by hand; GitHub does not let a pull request's author approve it, so the owner could not also give the code-owner review (owner, 2026-12-04; the general case is in L-001).
+- **Finding:** The same session's commits, made as `kanon-agent[bot]` without a signature, show on GitHub as Unverified, and the environment's stop hook asks for them to be re-authored as Claude, which would change the commits that recorded approvals cite (`kanon/work/2026-12-02-verify-shallow-clone.md`, section 4).
+- **Cause:** The cloud network proxy rejected the App's token (401), and the cloud session commits under the App's name with no signing key.
+- **Rule:** Open pull requests through the App so the owner stays free to approve them; from a cloud session where the App cannot sign in, push the branch and have the owner run `kanon github pr` on their own computer. Do not re-author commits that an approval cites.
 
 ## L-004: Cleanup Commands Must Name What They Delete (2026-11-18)
 

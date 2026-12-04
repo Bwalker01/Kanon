@@ -90,7 +90,7 @@ updated: 2026-12-04
 ### Limits Found at the Pull Request (2026-12-04)
 
 - Opened by hand: the App could not sign in from the cloud session, so the owner opened pull request #16 on GitHub. GitHub does not let a pull request's author approve it, so when the owner opens one by hand, the code-owner review cannot come from them (owner, 2026-12-04). Only a pull request the App opens leaves the owner free to approve it.
-- Commit identity: the cloud session committed as `kanon-agent[bot]` without a signature, so GitHub shows those commits as Unverified, and the environment's stop hook asked for them to be re-authored as Claude and pushed. They were left as they were, since a rebase would change the commit that the plan approval records (`70e6083`) (owner, 2026-12-04).
+- Commit identity: the cloud session committed as `kanon-agent[bot]` without a signature, so GitHub shows those commits as Unverified, and the environment's stop hook asked for them to be re-authored as Claude and pushed. They were left as they were, since a rebase would change the commits that the plan and VS-1 approvals record (`70e6083`, `7aa72a4`) (owner, 2026-12-04).
 
 ## 5. Decision
 

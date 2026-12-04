@@ -1,0 +1,87 @@
+---
+type: work
+status: awaiting-approval
+updated: 2026-12-02
+---
+
+# Verify Scoped to the Branch
+
+> **Summary:** `kanon verify` checks every work file's history on each run, which is slow and fails in shallow cloud clones. It is changed to check
+> only the work files the current branch changes or is named for; older work files count as verified when they merged (owner, 2026-12-02).
+> **Decision needed:** Approve the plan (`kanon approve verify-shallow-clone --plan` or a reply), or ask for review round P4 of the P3 fixes.
+
+## 1. Plan
+
+| Field | Value |
+|---|---|
+| Output | `src/kanon/verify.py` (branch scope for work-file checks; the pre-commit hook's comment), `src/kanon/approve.py` (`check` keyword for known merges), `src/kanon/cli.py` (`kanon verify --all` and its help text), tests in `tests/test_verify.py`; a scope line in `kanon/decisions/013-recorded-approvals.md`; one finding bullet in `kanon/work/2026-11-25-cloud-session-parity.md` section 4 (P3, H-21) |
+| Inputs | Handover from the cloud session of 2026-11-30 to 2026-12-02 (section 2); the owner's redirection of 2026-12-02 (section 2); `history_of` and `merged_pull_requests` (verify-merge-history); `.github/workflows/check.yml` (`fetch-depth: 0`) |
+| Acceptance | See 1.2 |
+| Creator | Claude (assistant) |
+| Reviewer | Kritos (independent) |
+
+### 1.1 Design
+
+| Part | Choice |
+|---|---|
+| Observed | In the cloud checkout of `main` at c57359e (shallow, 229 commits), `kanon verify` reported `kanon/work/2026-11-18-desk-and-atlas.md:93: [loop] the filled Plan was not committed on its own`; after `git fetch --unshallow origin` it passed (cloud session handover). Locally, a full run over the 20 work files takes about 11 seconds, and the pre-commit hook runs it on every commit (timed 2026-12-02). |
+| Cause | `_verify` checks every file in `kanon/work/`, and for each runs `history_of` (`git log --follow` and a `git show` per version) and the merge-based approval check. A shallow boundary cuts the history of older work files: Kritos confirmed in a `--depth 2` clone through a `file://` URL that the first visible version is the boundary commit, already reviewed, and that `git log --merges` misses a merge beyond it (P1, H-2). |
+| Scope | Work-file checks (`check_work_file`, `check_decision_needed`, `check_actions`, `check_approvals` and `check_document` for `kanon/work/`) run only for in-scope work files: those changed between the branch base and `HEAD`, those with staged or unstaged changes, untracked work files, and the work file named by the current branch. A branch `kanon/<topic>` or `kanon/<topic>/<anything>` names `kanon/work/*-<topic>.md`; other branch names and a detached `HEAD` name none (P3, H-22). Older work files count as verified when they merged (owner, 2026-12-02). |
+| Branch base | `git merge-base HEAD origin/main`, or `main` when `origin/main` does not exist, on every branch including `main`, so commits on a local `main` not yet pushed are in scope (P3, H-17). During a merge, each merge head adds `git diff --name-only <base>...<head>` (P3, H-18). |
+| No base | When no base is found and the clone is not shallow (an unborn `HEAD`, or a default branch other than `main`), every work file is checked, as with `--all` (P3, H-15). When the clone is shallow and no base is found, the run fails with one finding: `.git`, rule `history`, "the branch base is not in this clone; run git fetch --unshallow origin main:refs/remotes/origin/main", a command that works in a single-branch clone too (P3, H-16). It is added after accepted exceptions are applied, so no exception can cover it. |
+| Older files edited | A work file that already had a filled Plan at the base passed the plan-committed-alone check when it merged, so that check counts as passed and its history before the base is not read. A pull request number already cited in an "Approved on merge" row at the base counts as merged, through a new `approve.check` keyword (P3, H-14). |
+| Unchanged | Settings, topic uniqueness, writing checks of every other document and of instruction files, the merge-in-progress check (K-381) and the privacy check still cover the whole repository; none reads history. The rules themselves are unchanged. |
+| Tests | `verify_with_exceptions(root)` stays callable with one argument, and the scope is a keyword (`all_files=False`). Existing rule tests that check committed work files on their default branch pass `all_files=True`, so they keep their strength; new tests cover the scope (P3, H-19). |
+| Exceptions | Accepted exceptions whose path is out of scope are not reported as matching nothing; for in-scope paths the report is unchanged. An exception whose path no longer exists is reported whatever the scope (P3, H-20). |
+| Full run | `kanon verify --all` checks every work file as now, for an owner who wants a full audit. Neither the hook nor `check.yml` uses it. |
+| CI | `check.yml` checks out the pull request's merge ref with full history; the base is then `origin/main`, so the pull request's own work files are checked. |
+| Risk | A rule change no longer fails older work files; this is the owner's choice. Removing an approver, for example, no longer flags older approvals; ADR-013 gains a line stating that its checks apply to in-scope work files (P3, H-21). A branch that edits an older work file brings it into scope, so its current text is still checked. |
+| Shallow clones | Owner action A-1 of the previous design (an unshallow step in the cloud setup script) is dropped. A cloud session clones `main` and cuts its branch there (cloud session handover), so its base is in the clone; with "Older files edited", an edited older work file reads no history before the base (P3, H-14, H-16). The "No base" finding covers a clone without its base. |
+| Record | The cloud session found that commit identity works there: `.claude/settings.local.json` exists and the session's `env` sets `kanon-agent[bot]`. This supersedes the earlier bullet under "Cloud Sessions and the App Identity" in `2026-11-25-cloud-session-parity.md` section 4, which was an assessment from `.gitignore`; how the file came to exist was not recorded, and cloud-agent-parity L-1 checks it directly (P1, H-10). One bullet stating this is added there. |
+| Branches | Plan branch `kanon/verify-shallow-clone/plan`, cut from `main` at c57359e; the topic name is kept so the branch and file stay as they are. One item, `VS-1`, on `kanon/verify-shallow-clone/VS-1`. |
+| Sequence | 1. Kritos passes the plan. 2. The owner approves it. 3. VS-1 built, reviewed by Kritos and merged into the plan branch. 4. `kanon github pr`, `notes` and `ready`. 5. The owner merges, which approves the result. |
+
+### 1.2 Acceptance
+
+| Check | Confirmed by |
+|---|---|
+| On a branch, a work file the branch does not change is not checked, even when its history would fail the loop check | Test in a temporary repository |
+| A work file changed on the branch, staged, unstaged, untracked, or named by the branch is checked | Tests, one per case |
+| On `main` level with `origin/main` and with no uncommitted changes, no work file is checked; an unpushed commit on `main` that changes a work file brings it into scope | Tests (P3, H-17) |
+| During a merge, a work file changed only on the merge head's side is checked | Test |
+| In a shallow clone (`--depth` through a `file://` URL) whose boundary cuts an older work file's history, verify on a new branch passes, including when the branch edits that file; with the base hidden, it reports the single `history` finding | Tests, failing on the current code (P3, H-14) |
+| With no base in a clone that is not shallow (unborn `HEAD`; default branch `master`), every work file is checked | Tests (P3, H-15) |
+| An exception whose path no longer exists is reported on any branch | Test (P3, H-20) |
+| An accepted exception for an out-of-scope work file is not reported as matching nothing; an unused exception for an in-scope one still is | Test |
+| `kanon verify --all` reports what verify reports today | Test |
+| `uv run pytest -q` and `uv run kanon verify` pass | Command output |
+
+### 1.3 Work Items
+
+| ID | Item | Delivers |
+|---|---|---|
+| VS-1 | Branch-scoped verify | Scope and base functions, `_verify` changes, `--all`, tests, the record bullet |
+
+## 2. Questions
+
+| Date | Question | Answer |
+|---|---|---|
+| 2026-12-02 | How should a shallow clone be handled: a `kanon verify` change plus the setup script, the setup script only, or neither for now? | Raised by the cloud session with the first as recommendation and default; the owner passed the handover on with "use this handover summary from a remote session to continue its work". |
+| 2026-12-02 | Should shallow clones be fixed, or should verify check less? | Owner: "instead of fixing the shallow clone, have the verify check only work files that pertain to or have been changed by the current branch. old work files can presume to be verified whenever it was they were made." |
+
+## 3. Actions
+
+| ID | Action | Assignee | Blocks | Done |
+|---|---|---|---|---|
+
+## 4. Review
+
+Not yet reviewed.
+
+## 5. Decision
+
+Pending.
+
+## 6. Cost
+
+Recorded when work starts.

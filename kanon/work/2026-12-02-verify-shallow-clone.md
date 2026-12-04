@@ -1,6 +1,6 @@
 ---
 type: work
-status: in-progress
+status: complete
 updated: 2026-12-04
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-12-04
 
 > **Summary:** `kanon verify` checks every work file's history on each run, which is slow and fails in shallow cloud clones. It is changed to check
 > only the work files the current branch changes or is named for; older work files count as verified when they merged (owner, 2026-12-02).
-> **Decision needed:** None. The owner accepted VS-1 on 2026-12-04; the merge of the pull request approves the result.
+> **Decision needed:** None. The owner merged pull request #16 on 2026-12-04, which approves the result.
 
 ## 1. Plan
 
@@ -73,7 +73,7 @@ updated: 2026-12-04
 
 | ID | Action | Assignee | Blocks | Done |
 |---|---|---|---|---|
-| A-1 | Open the draft pull request. The plan branch `kanon/verify-shallow-clone/plan` is pushed (owner's permission, 2026-12-04), but `kanon github pr` could not sign in as the App from the cloud session (the proxy rejected the App's token). On GitHub, open a draft pull request from `kanon/verify-shallow-clone/plan` into `main`, or run `kanon github pr verify-shallow-clone` on your own computer with that branch checked out. Confirmed when the pull request exists. | Bwalker01 | | no |
+| A-1 | Open the draft pull request. The plan branch `kanon/verify-shallow-clone/plan` is pushed (owner's permission, 2026-12-04), but `kanon github pr` could not sign in as the App from the cloud session (the proxy rejected the App's token). On GitHub, open a draft pull request from `kanon/verify-shallow-clone/plan` into `main`, or run `kanon github pr verify-shallow-clone` on your own computer with that branch checked out. Confirmed when the pull request exists. | Bwalker01 | | yes |
 
 ## 4. Review
 
@@ -87,12 +87,18 @@ updated: 2026-12-04
 
 - Between rounds P2 and P3, the owner redirected the design (section 2): verify is scoped to the branch, A-1 is dropped, and H-1 and H-3 to H-9, H-11 and H-13 no longer apply; H-10 (record) and the `file://` method (H-7) carry over.
 
+### Limits Found at the Pull Request (2026-12-04)
+
+- Opened by hand: the App could not sign in from the cloud session, so the owner opened pull request #16 on GitHub. GitHub does not let a pull request's author approve it, so when the owner opens one by hand, the code-owner review cannot come from them (owner, 2026-12-04). Only a pull request the App opens leaves the owner free to approve it.
+- Commit identity: the cloud session committed as `kanon-agent[bot]` without a signature, so GitHub shows those commits as Unverified, and the environment's stop hook asked for them to be re-authored as Claude and pushed. They were left as they were, since a rebase would change the commit that the plan approval records (`70e6083`) (owner, 2026-12-04).
+
 ## 5. Decision
 
 | Item | Decision | Date | Basis |
 |---|---|---|---|
 | Plan | Approved | 2026-12-04 | Owner in chat: "I approve.". Transcribed by the assistant for Bwalker01; commit `70e6083`; material: plan; sha256:e523d34ce4b4aea74a29e85f73e86866d52383f409e2ee3890709336f92c7860 |
 | VS-1 | Approved | 2026-12-04 | Owner in chat: "1. accepted.". Transcribed by the assistant for Bwalker01; commit `7aa72a4`; material: item VS-1; sha256:e92df7a7318701a7129ed6c1788718578e585bcfc0172c1725249ee5d08e3ba9 |
+| VS-1 | Approved on merge of pull request #16 | 2026-12-04 | https://github.com/Bwalker01/Kanon/pull/16; opened and merged by the owner on GitHub (A-1) |
 
 ## 6. Cost
 

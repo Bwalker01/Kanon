@@ -1,14 +1,14 @@
 ---
 type: work
-status: in-progress
-updated: 2026-11-29
+status: complete
+updated: 2026-12-06
 ---
 
 # Verify Merge History
 
 > **Summary:** `kanon verify` reads a work file's history from `HEAD` only, so during an unfinished merge a work file new on the
 > other branch looks as if its plan was never committed alone, and the pre-commit hook refuses the merge commit. The fix reads `MERGE_HEAD` too.
-> **Decision needed:** None. Plan approved by Bwalker01 on 2026-11-29.
+> **Decision needed:** None. The owner merged pull request #13 on 2026-11-29, which approves the result.
 
 ## 1. Plan
 

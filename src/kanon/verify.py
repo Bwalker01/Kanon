@@ -172,6 +172,9 @@ def _review_is_placeholder(text: str) -> bool:
     return review is None or _section_text(lines, review) == PLACEHOLDER_REVIEW
 
 
+PLAN_ALONE = "the filled Plan was not committed on its own before the build and review"
+
+
 def check_work_file(rel: str, text: str, round_limit: int, history=None, changed=None) -> list[Finding]:
     """history: a callable returning committed Versions oldest first; changed: commit -> files changed."""
     findings: list[Finding] = []
@@ -195,8 +198,7 @@ def check_work_file(rel: str, text: str, round_limit: int, history=None, changed
         group_limit = int(re.match(r"\d+", group_limit).group()) if group_limit and re.match(r"\d+", group_limit) else None
         findings.extend(_check_rounds(rel, offset, lines, review, round_limit, group_limit))
         if history is not None and not _plan_committed_alone(history(), changed):
-            findings.append(Finding(rel, offset + review[0], "loop",
-                                    "the filled Plan was not committed on its own before the build and review"))
+            findings.append(Finding(rel, offset + review[0], "loop", PLAN_ALONE))
 
     decision = sections.get("Decision")
     if meta.get("status") == "complete" and decision and _section_text(lines, decision) == PLACEHOLDER_DECISION:
@@ -491,7 +493,7 @@ def verify_with_exceptions(root: Path, all_files: bool = False
     Work-file checks cover only the work files in the branch's scope (verify-shallow-clone); all_files
     checks every work file. Older work files count as verified when they merged.
     """
-    findings, settings, scope, late = _verify(root, all_files)
+    findings, settings, scope, late, skipped = _verify(root, all_files)
     accepted, problems = load_exceptions(settings)
     open_, covered, used = list(problems), [], set()
     for finding in findings:
@@ -502,8 +504,15 @@ def verify_with_exceptions(root: Path, all_files: bool = False
         else:
             open_.append(finding)
     open_ += [Finding("kanon/kanon.toml", 1, "settings", f"exception for {e.path} ({e.rule}) matches nothing; remove it")
-              for e in accepted if e not in used and _exception_checked(root, e.path, scope)]
+              for e in accepted if e not in used and _exception_checked(root, e.path, scope)
+              and not _covers_skipped(e, skipped)]
     return open_ + late, covered  # late findings come after exceptions, so none can cover them (P3, H-16)
+
+
+def _covers_skipped(exception, skipped: dict[str, list[tuple[str, str]]]) -> bool:
+    """Whether an exception covers a check that was skipped this run, so it cannot be judged unused (O-1)."""
+    return any(rule == exception.rule and exception.contains.lower() in message.lower()
+               for rule, message in skipped.get(exception.path, []))
 
 
 def _exception_checked(root: Path, path: str, scope: set[str] | None) -> bool:
@@ -527,11 +536,13 @@ def check_approvals(rel: str, text: str, settings: dict, merged: set[int] | None
             for line, message in check(text, approvers, meta.get("status"), merged, known=known)]
 
 
-def _verify(root: Path, all_files: bool = False) -> tuple[list[Finding], dict, set[str] | None, list[Finding]]:
-    """(findings, settings, work-file scope or None for every file, findings no exception may cover)."""
+def _verify(root: Path, all_files: bool = False
+            ) -> tuple[list[Finding], dict, set[str] | None, list[Finding], dict[str, list[tuple[str, str]]]]:
+    """(findings, settings, work-file scope or None for every file, findings no exception may cover,
+    checks skipped per work file)."""
     kanon = root / "kanon"
     if not kanon.is_dir():
-        return [Finding("kanon", 0, "layout", "no kanon/ folder; run kanon init")], {}, None, []
+        return [Finding("kanon", 0, "layout", "no kanon/ folder; run kanon init")], {}, None, [], {}
     findings: list[Finding] = []
     settings: dict = {}
     settings_path = kanon / "kanon.toml"
@@ -548,6 +559,7 @@ def _verify(root: Path, all_files: bool = False) -> tuple[list[Finding], dict, s
     limit = limit if isinstance(limit, int) and not isinstance(limit, bool) and limit > 0 else 3
 
     base, scope, late, merged_base = None, None, [], False
+    skipped: dict[str, list[tuple[str, str]]] = {}  # checks not run this time, per work file (O-1)
     if not all_files:
         base = branch_base(root)
         merged_base = base is not None and base_ref(root) == "refs/remotes/origin/main"
@@ -582,6 +594,8 @@ def _verify(root: Path, all_files: bool = False) -> tuple[list[Finding], dict, s
             at_base = text_at(root, base, rel) if base and merged_base else None
             # A Plan filled at the base passed the plan-alone check when it merged (P3, H-14).
             history = None if at_base and plan_is_filled(at_base) else (lambda rel=rel: history_of(root, rel))
+            if history is None:
+                skipped[rel] = [("loop", PLAN_ALONE)]
             findings += check_work_file(rel, text, limit, history, lambda commit: changed_files(root, commit))
             findings += check_decision_needed(rel, text)
             findings += check_actions(rel, text)
@@ -612,7 +626,7 @@ def _verify(root: Path, all_files: bool = False) -> tuple[list[Finding], dict, s
     tracked = set(_git(root, "ls-files", "--", *GENERATED, "kanon/local").split())
     findings += [Finding(rel, 1, "privacy", "generated agent file is committed; remove it with git rm --cached")
                  for rel in sorted(tracked)]
-    return findings, settings, scope, late
+    return findings, settings, scope, late, skipped
 
 
 HOOK = """#!/bin/sh

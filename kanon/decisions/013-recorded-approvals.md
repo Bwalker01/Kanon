@@ -30,7 +30,7 @@ updated: 2026-12-07
 ## Consequences
 
 - Remaining bypasses, all tamper-evident only: file edits through the shell (including of `.claude/settings.local.json`, which holds the deny rules), running Kanon with `CLAUDECODE` unset, a forged transcription, a forged hashless row dated on or before 2026-11-19, and reviewer writes made by programs a command starts, through variables the guard cannot resolve, or by commands it does not model (for example `awk` output redirection, `sort -o`, `curl -o`, `tar x`, `git fetch`, `uv sync`).
-- Known limits of the reviewer guard found in rounds C5 and C6, accepted for now (owner, 2026-12-07); untested fixes for K-420 to K-425 are kept on branch `guard-bypass-fixes` for later review:
+- Known limits of the reviewer guard found in rounds C5 and C6, accepted for now (owner, 2026-12-07); fixes for K-420 to K-425, reviewed in round C6 except the K-440 revert, are kept on branch `guard-bypass-fixes` for later review:
   - Sources not judged: `mv`, `rsync --remove-source-files`, hard links made with `ln` or `cp -l` (K-420, K-443).
   - Help flags: `--help` or a leading `-h` anywhere in a stage skips its checks, redirections included (K-421, K-442).
   - Redirections after `test`, `[` and `[[` are not checked (K-422).

@@ -31,4 +31,4 @@ updated: 2026-12-07
 ## Consequences
 
 - Branches, pull requests and Kanon's identity (a GitHub App) in Phase 1; the Project board in Phase 2 (owner, 2026-11-17).
-- Roadmap of 2026-12-07: the Project board moves to Phase 5; per-stage pull requests, review rounds and budgets are decided in Phase 3; enforcement and CI gates in Phase 2; hosts beyond GitHub after 1.0 (`kanon/docs/roadmap.md`, `kanon/work/2026-12-07-inter-phase-roadmap.md` section 1.2).
+- Roadmap of 2026-12-07: the Project board moves to Phase 5; per-stage pull requests, review rounds and budgets are decided in Phase 3; enforcement and CI gates in Phase 2; the "Source of truth" bullet widens to tracker keys and imported ticket context in Phases 2 and 5; hosts beyond GitHub after 1.0 (`kanon/docs/roadmap.md`, `kanon/work/2026-12-07-inter-phase-roadmap.md` section 1.2).

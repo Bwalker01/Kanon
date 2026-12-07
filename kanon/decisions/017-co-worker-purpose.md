@@ -11,7 +11,7 @@ updated: 2026-12-07
 
 ## Context
 
-- ADR-001 describes a pipeline from intake to release run through specialist agents, and the previous roadmap planned an unattended AutoBuild engine mode.
+- ADR-001 describes a pipeline from intake to release run through specialist agents, and the previous roadmap listed "Engine mode, AutoBuild" as Phase 3 (`kanon/docs/roadmap.md` before 2026-12-07).
 - The owner's direction of 2026-12-07 sets Kanon's role as a co-worker for one person or a team (`kanon/sources.md`, section 21, paragraphs 8 and 15).
 
 ## Decision
@@ -31,5 +31,5 @@ updated: 2026-12-07
 ## Consequences
 
 - ADR-001's Decision and Consequences are read through this record.
-- The conduct standard is extended in Phase 3 (ADR-008), and role prompts follow it.
+- The conduct standard is extended in Phase 3 (ADR-008), carrying these points into it, and role prompts follow it.
 - Roadmap: `kanon/docs/roadmap.md`.

@@ -162,15 +162,16 @@ The questions were put to the owner in chat on 2026-12-07 with the options below
 
 | ID | Action | Assignee | Blocks | Done |
 |---|---|---|---|---|
-| A-1 | Delete the two cloud agent parity branches on GitHub | Bwalker01 | | no |
+| A-1 | Tag the unreviewed CA-1 code, then delete the two cloud agent parity branches on GitHub | Bwalker01 | | no |
 
 ### A-1: Delete the Cloud Agent Parity Branches
 
-Only after this work merges, since step 4 archives the cloud agent parity work file from those branches.
+Only after this work merges, since step 4 archives the cloud agent parity work file from those branches. `CA-1` holds code built but never reviewed (`d462a7d`: the workflow-mode worker command and 22 tests); the tag in step 1 keeps it for Phase 5, since deleting the branch alone would discard it.
 
-1. In a terminal on your computer, in a clone of `Bwalker01/Kanon`, run `git push origin --delete kanon/cloud-agent-parity/plan kanon/cloud-agent-parity/CA-1`. Alternatively, delete both from the repository's Branches page on GitHub.
-2. Confirm: `git ls-remote --heads origin` lists neither branch, and `kanon/archive/` on `main` holds `2026-11-30-cloud-agent-parity.md`.
-3. Reply `done inter-phase-roadmap A-1`.
+1. In a terminal on your computer, in a clone of `Bwalker01/Kanon`, run `git fetch origin` then `git tag archive/cloud-agent-parity-CA-1 d462a7d` and `git push origin archive/cloud-agent-parity-CA-1`.
+2. Run `git push origin --delete kanon/cloud-agent-parity/plan kanon/cloud-agent-parity/CA-1`. Alternatively, delete both from the repository's Branches page on GitHub.
+3. Confirm: `git ls-remote origin` lists the tag and neither branch, and `kanon/archive/` on `main` holds `2026-11-30-cloud-agent-parity.md`.
+4. Reply `done inter-phase-roadmap A-1`.
 
 ## 4. Review
 
@@ -178,6 +179,7 @@ Only after this work merges, since step 4 archives the cloud agent parity work f
 |---|---|---|---|---|---|
 | P1 | Plan (b726edd) | Kritos (`kritos-reviewer` agent) | correct | F-1 to F-3 | F-1: GitLab and Jira moved after 1.0 to match Q-1; GitHub Projects kept in 1.0 as a stated assessment. F-2: ADR-007 effect stated in full. F-3: phase references and Pinax effects stated for ADR-001, 004, 005, 007 and 010; step 4 adds consequence notes. Non-blocking F-4 (proposed ADRs settled in Phases 2 and 5; ADR-012 never written), F-5 (D-14), F-6 to F-9 (evidence and citations), F-10 (questions restored with defaults; Q-1(a) states the scope asked in chat), F-11 (intended Phase 2 changes named), F-12 (stages named; D-6 contents), F-13 (mappings), F-14 (A-1 after the archive), F-15 (A-8 state), F-16 (Phases 0 and 1 kept), F-17 (migration and release items; roster in D-8) and F-18 (assessments labelled) applied |
 | P2 | P1 fixes (7a2ccb1) | Kritos (`kritos-reviewer` agent) | pass | None | F-1 to F-3 closed; F-4 to F-18 confirmed. Non-blocking F-19 (GitHub Projects inferred, now Q-11), F-20 (ADR-007 source of truth), F-21 (D2 state), F-22 (ADR-015 amended, not settled) and F-23 (standalone App after 1.0) applied; F-24 (confirmation and reply as separate steps) left as the repository convention used in Phase 1 A-8 |
+| R1 | Result (8e51ed7) | Kritos (`kritos-reviewer` agent) | correct | F-25, F-27 | F-25: `CA-1` holds unreviewed code; the archive now copies the work file from `CA-1` (`d462a7d`) with its hand-off note, and A-1 tags that commit before the branches are deleted. Section 1.6 is left as approved so the plan approval holds; the change is recorded here and in A-1. F-27: Phase 5 ticket work and both exit conditions restored. Non-blocking F-26 (ADR-017 number in the archive), F-28 (roadmap details), F-29 and F-30 (ADR notes and sources), F-31 and F-32 (ADR-017 basis and consequence) and F-33 (roadmap status line) applied; the archive's four-line summary block is accepted as inherited text |
 
 ## 5. Decision
 

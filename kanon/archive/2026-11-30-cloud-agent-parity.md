@@ -9,7 +9,7 @@ updated: 2026-12-07
 > **Summary:** Cloud sessions get Kanon's full agent setup through `kanon sync` in the cloud setup script, and the Kanon App acts from
 > repository workflows started by two branch signals (plan created, ready), so no session holds the App key and ordinary pushes start no run.
 > **Decision needed:** None. Plan approved by Bwalker01 on 2026-11-30.
-> **Archived 2026-12-07.** Superseded by `kanon/work/2026-12-07-inter-phase-roadmap.md` (owner, Q-9, 2026-12-07); input to Phase 5. Copied from branch `kanon/cloud-agent-parity/plan` at `baf8401`.
+> **Archived 2026-12-07.** Superseded by `kanon/work/2026-12-07-inter-phase-roadmap.md` (owner, Q-9, 2026-12-07); input to Phase 5. Copied from `kanon/cloud-agent-parity/CA-1` at `d462a7d`, which holds CA-1 code built but never reviewed (see Hand-off), kept by the tag `archive/cloud-agent-parity-CA-1` (A-1 of that work file). The ADR-017 named below was never written; the number now belongs to `017-co-worker-purpose.md`.
 
 ## 1. Plan
 
@@ -171,6 +171,16 @@ Sequence step 7 waits for this action.
 | P1 | Plan (cd77086, `GITHUB_TOKEN` design) | Kritos (`kritos-reviewer` agent) | correct | G-1 to G-4 | The owner then redirected the design: the App acts from a `main`-only worker started by two branch signals. G-1 (checks not tied to the merged head) resolved by App-token events starting `check.yml`; G-2 (workflow files) by A-3 and owner-only workflow changes; G-3 by ADR-017 amending ADR-007, 014, 015 and 016; G-4 by the concurrency group, the stale-signal check and the pull after a change request. Non-blocking G-5 to G-16 applied or recorded in 1.1, 1.3 and 1.5 (G-8, G-10 and G-16 no longer apply: no frontmatter field, no Actions pull request setting). |
 | P2 | Plan rewrite (1042352) | Kritos (`kritos-reviewer` agent) | correct | G-17 to G-20 | G-17: the worker checks event, conclusion, repository and branch, validates branch and SHA, passes event values through `env:` and reads every setting from `main`. G-18: every handled `ready` branch is deleted in every outcome. G-19: the worker does nothing outside workflow mode; `kanon init` writes workflows only on request. G-20: A-4 gives the route and the check. Non-blocking G-21 to G-30 applied; the owner's later-scope items added to 1.5. |
 | P3 | P2 fixes (2fd5e95) | Kritos (`kritos-reviewer` agent) | correct | G-31 | Round limit reached. G-31: every worker run ends with the `ready` sweep, so a dropped pending run loses no signal. Non-blocking G-32 (plumbing push set-up, full history, CA-1 wording), G-33 (A-4 by pull request and bypass merge), G-34 (no duplicate record row), G-35 (sign-in exception; pull before every signal), G-36 (patterns for listed branches), G-37 (`mode` from `origin/main`), G-38 (identity and ADR-015 wording), G-39 (proxy item limited to documented settings), G-40 (status note moved out of the list) and G-41 (long rows split) applied. These fixes were not independently reviewed: owner decides between approving the plan and a round P4.. Owner reviewed 2026-11-30 |
+
+### Hand-off (Remove When Resumed)
+
+Paused at the owner's request on 2026-11-30.
+
+- CA-1 is built on `kanon/cloud-agent-parity/CA-1`: `kanon github worker create` and `ready`, the `ready` sweep, record commit with plumbing, review notes, `mode` and `published_mode`, refusals of `pr`, `notes` and `ready` in workflow mode, `github.mode` validation, and `tests/test_worker.py` (22 tests). Full suite: 722 passed, 2 skipped; `kanon verify` passed.
+- CA-1 is not yet reviewed. Next: Kritos review of CA-1 against 1.2, record the row, `kanon branch merge cloud-agent-parity CA-1`.
+- Interpretation to confirm in review: the notes are the whole Review table, posted once per distinct content (repeat runs skip an identical body).
+- Then CA-2 (workflows, templates, `kanon init --workflows`, deny and guard rules for `.github/workflows/`, README) and CA-3 (ADR-017, rule 14 and Metis wording), each on its own item branch.
+- Both branches were pushed as the App at the owner's request before review; no pull request is open. Rule 14's push condition is waived for this pause only.
 
 ## 5. Decision
 

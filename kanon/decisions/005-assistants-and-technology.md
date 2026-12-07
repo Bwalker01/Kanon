@@ -32,4 +32,4 @@ updated: 2026-12-07
 - Kanon can import Pinax and AutoBuild directly.
 - Support for other assistants is scheduled for Phase 5.
 - Root instructions superseded by ADR-010: Kanon's instructions are generated into `.claude/rules/`.
-- Roadmap of 2026-12-07: Pinax is dropped from the core (owner, Q-8); AutoBuild is after 1.0 (Q-4); other assistants are Phase 7, under a harness neutrality decision in that phase (`kanon/docs/roadmap.md`).
+- Roadmap of 2026-12-07: Pinax is dropped from the core (owner, Q-8); AutoBuild is after 1.0 (Q-4); other assistants are Phase 7, under a harness neutrality decision in that phase (`kanon/docs/roadmap.md`; owner answers in `kanon/work/2026-12-07-inter-phase-roadmap.md` section 2).

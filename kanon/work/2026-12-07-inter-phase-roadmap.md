@@ -8,7 +8,7 @@ updated: 2026-12-07
 
 > **Summary:** Between Phase 1 and Phase 2: re-evaluate the roadmap against the owner's direction of 2026-12-07
 > (`kanon/sources.md`, section 21) and existing decisions, toward a releasable Kanon. Draft in section 1.5.
-> **Decision needed:** Approve the result (roadmap, ADR-017, ADR notes, archives, `CA-1` tag in A-1) by merging its pull request.
+> **Decision needed:** Review and merge pull request #23 on GitHub; the merge is the approval.
 
 ## 1. Plan
 
@@ -187,6 +187,7 @@ Only after this work merges, since step 4 archives the cloud agent parity work f
 | Item | Decision | Date | Basis |
 |---|---|---|---|
 | Plan | Approved | 2026-12-07 | Owner in chat: "Approve, Projects in 1.0". Transcribed by the assistant for Bwalker01; commit `6ed9d49`; material: plan; sha256:8aec70fe3f868738b9a87860bd174682b9a1788c0d9ed278bc55f4dce010a1f6 |
+| Result | Approved on merge of pull request #23 | 2026-12-07 | https://github.com/Bwalker01/Kanon/pull/23; a code owner's review is required to merge |
 
 ## 6. Cost
 

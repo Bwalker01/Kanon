@@ -8,7 +8,7 @@ updated: 2026-12-07
 
 > **Summary:** Between Phase 1 and Phase 2: re-evaluate the roadmap against the owner's direction of 2026-12-07
 > (`kanon/sources.md`, sections 21 and 22) and existing decisions, toward a releasable Kanon. Draft in section 1.5.
-> **Decision needed:** Approve the result (roadmap, ADR-017, ADR notes, archives, `CA-1` tag in A-1) by merging its pull request.
+> **Decision needed:** Review and merge pull request #23 on GitHub; the merge is the approval.
 
 ## 1. Plan
 
@@ -199,6 +199,7 @@ Only after this work merges, since step 4 archives the cloud agent parity work f
 | Result | Approved on merge of pull request #23 | 2026-12-07 | https://github.com/Bwalker01/Kanon/pull/23; a code owner's review is required to merge |
 | Plan | Changes requested | 2026-12-07 | Owner in chat: "as part of refinement, the accurate status work will have to provide an easy and interactable way to mark work as done/resolved/merged/approved. work can't be completed and then require another random merge to mark it as such. fit into the roadmap before 1.0 at a suitable place where this can be investigated and a better method can be identified for records.". Transcribed by the assistant for Bwalker01; changes: Fit an investigation of completion records into the roadmap before 1.0 (Q-12); commit `e89ce2b` plus uncommitted changes |
 | Plan | Approved | 2026-12-07 | Owner in chat: "Phase 2, approve plan". Transcribed by the assistant for Bwalker01; commit `e89ce2b` plus uncommitted changes; material: plan; sha256:40b56caf4b2901ab04f1572335cd5d388896e0203f8926091a0b62b359a8c4ea |
+| Result | Approved on merge of pull request #23 | 2026-12-07 | https://github.com/Bwalker01/Kanon/pull/23; a code owner's review is required to merge |
 
 ## 6. Cost
 

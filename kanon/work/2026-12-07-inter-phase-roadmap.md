@@ -1,6 +1,6 @@
 ---
 type: work
-status: in-progress
+status: awaiting-approval
 updated: 2026-12-07
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-12-07
 
 > **Summary:** Between Phase 1 and Phase 2: re-evaluate the roadmap against the owner's direction of 2026-12-07
 > (`kanon/sources.md`, sections 21 and 22) and existing decisions, toward a releasable Kanon. Draft in section 1.5.
-> **Decision needed:** None. Plan approved by Bwalker01 on 2026-12-07.
+> **Decision needed:** Approve the result (roadmap, ADR-017, ADR notes, archives, `CA-1` tag in A-1) by merging its pull request.
 
 ## 1. Plan
 
@@ -189,6 +189,7 @@ Only after this work merges, since step 4 archives the cloud agent parity work f
 | R2 | R1 fixes (37cbf51) | Kritos (`kritos-reviewer` agent) | pass | None | F-25 and F-27 closed; the archive matches `CA-1` at `d462a7d` apart from frontmatter and the Archived line; A-1's commands checked. Non-blocking F-34 (A-1 heading) and F-35 (Phase 7 wording) applied; F-36: the pull request description names the `archive/cloud-agent-parity-CA-1` tag, so the merge approves it knowingly |
 | C1 | Plan change for Q-12 (uncommitted on e89ce2b; `verify` blocks the commit until re-approval) | Kritos (`kritos-reviewer` agent) | correct | F-37, F-38 | F-37: C-13 cites `check()`. F-38: Q-12 rewritten with options, recommendation and default. Non-blocking F-39 (write path named in D-15), F-40 (ADR-003, 007 and 013 effects; D-10 read-back), F-41 (Phase 2 builds the model; exit added), F-42 (sections 21 and 22), F-44 (R3 loop in section 1.7) applied; F-43: C-13 moved after C-12, and the change-request row keeps the basis `kanon transcribe` wrote at the time |
 | C2 | C1 fixes (uncommitted on e89ce2b) | Kritos (`kritos-reviewer` agent) | pass | None | F-37 and F-38 closed; F-39 to F-44 confirmed. Non-blocking F-45 (quotations match `github.py`), F-46 (Decision needed line) and F-47 (plan follows Q-12 default) applied |
+| E1 | Result for Q-12 (9462363) | Kritos (`kritos-reviewer` agent) | pass | None | Roadmap Phases 2, 4 and 5 and the ADR-007 note match the re-approved plan; no accepted ADR contradicts the roadmap. Non-blocking F-50 ("no further commit or merge") and F-51 (approvals only by an approver) applied; F-48 (comma splice in section 1.7) left, since fixing it would need another plan approval; F-49 needs no change until D-15 chooses the write path |
 
 ## 5. Decision
 
@@ -204,3 +205,4 @@ Only after this work merges, since step 4 archives the cloud agent parity work f
 | Step | Output (main) | Output (subagents) | Cache writes | Cache reads | Estimated cost |
 |---|---|---|---|---|---|
 | Inter-phase plan, reviews P1, P2, R1, R2 and result | 54,701 | 55,551 | 306,489 | 9,520,341 | not yet calculated (Claude Code has not updated its estimate) |
+| Completion-records change, reviews C1, C2 and E1 | 26,217 | 30,295 | 204,551 | 10,614,968 | not yet calculated (Claude Code has not updated its estimate) |

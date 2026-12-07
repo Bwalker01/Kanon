@@ -1,6 +1,6 @@
 ---
 type: work
-status: awaiting-approval
+status: in-progress
 updated: 2026-12-07
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-12-07
 
 > **Summary:** Between Phase 1 and Phase 2: re-evaluate the roadmap against the owner's direction of 2026-12-07
 > (`kanon/sources.md`, section 21) and existing decisions, toward a releasable Kanon. Draft in section 1.5.
-> **Decision needed:** Approve the plan (`kanon approve inter-phase-roadmap --plan`, or reply `approve inter-phase-roadmap`) and answer Q-11.
+> **Decision needed:** None. Plan approved by Bwalker01 on 2026-12-07.
 
 ## 1. Plan
 
@@ -181,7 +181,9 @@ Only after this work merges, since step 4 archives the cloud agent parity work f
 
 ## 5. Decision
 
-Pending.
+| Item | Decision | Date | Basis |
+|---|---|---|---|
+| Plan | Approved | 2026-12-07 | Owner in chat: "Approve, Projects in 1.0". Transcribed by the assistant for Bwalker01; commit `6ed9d49`; material: plan; sha256:8aec70fe3f868738b9a87860bd174682b9a1788c0d9ed278bc55f4dce010a1f6 |
 
 ## 6. Cost
 

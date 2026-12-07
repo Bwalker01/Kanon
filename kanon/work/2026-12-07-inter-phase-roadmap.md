@@ -1,6 +1,6 @@
 ---
 type: work
-status: planning
+status: awaiting-approval
 updated: 2026-12-07
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-12-07
 
 > **Summary:** Between Phase 1 and Phase 2: re-evaluate the roadmap against the owner's direction of 2026-12-07
 > (`kanon/sources.md`, section 21) and existing decisions, toward a releasable Kanon. Draft in section 1.5.
-> **Decision needed:** None yet: round P1 fixes await review round P2.
+> **Decision needed:** Approve the plan (`kanon approve inter-phase-roadmap --plan`, or reply `approve inter-phase-roadmap`) and answer Q-11.
 
 ## 1. Plan
 
@@ -52,15 +52,15 @@ The short codes used in this file (R-, C-, D-, Q-, A-) follow the current conven
 | 004 Pantheon | Amended by D-13 in Phase 6: entry types widened to integrations, stages, lifecycles and branch strategies; one plugin format fixed in Phase 2 (D-2). "Required by Phase 4" changes to Phase 6 |
 | 005 Assistants and Technology | Amended by D-11: harness and model neutral; Claude Code is the first adapter. "Other assistants ... Phase 5" changes to Phase 7. "Import Pinax and AutoBuild directly": Pinax dropped (Q-8); AutoBuild after 1.0 (Q-4) |
 | 006 Names | Kept |
-| 007 GitHub Mode and Cost | Amended: pull request per stage branch, then one to `main` (D-7); "three review rounds" and "per-ticket token budgets" become D-7's rounds and per-stage budgets; the Actions bullet, already amended by ADR-015, changes again with `verify` as a required check (D-3) and Kanon's CI gates (D-5); the Project board moves from Phase 2 to Phase 5; hosts beyond GitHub after 1.0 (D-10) |
+| 007 GitHub Mode and Cost | Amended: pull request per stage branch, then one to `main` (D-7); "three review rounds" and "per-ticket token budgets" become D-7's rounds and per-stage budgets; the Actions bullet, already amended by ADR-015, changes again with `verify` as a required check (D-3) and Kanon's CI gates (D-5); the Project board moves from Phase 2 to Phase 5; the "Source of truth" bullet widens, since tracker keys and imported ticket context are read back (D-10, D-12); hosts beyond GitHub after 1.0 (D-10) |
 | 008 Conduct and Writing | Kept; extended by D-14 with R-8 and R-15 points not yet stated (no inference from incomplete evidence; explanation at the person's level) |
 | 009 File Structure | Amended by D-4 (footprint), D-6 (artefacts filed by stage) and D-12 (identifiers) |
 | 010 Agent Files and Profiles | Amended by D-11: generated files per harness; its Phase 5 reference for `AGENTS.md` changes to Phase 7 |
 | 011 Desk and Atlas | Amended by D-9: status across branches and people |
 | 012 | Never written as a record; proposed only in the parked review and action records work file. Its content is an input to D-9 and D-10 |
 | 013 Recorded Approvals | Still proposed. Settled with D-3 in Phase 2, since it records the guard's known limits |
-| 014 GitHub App, 016 GitHub Mode in Any Session | Still proposed. Settled with D-10 in Phase 5 |
-| 015 Pull Request Lifecycle | Accepted; depends on ADR-014. Per-stage draft and ready by D-7; settled with ADR-014 in Phase 5 |
+| 014 GitHub App, 016 GitHub Mode in Any Session | Still proposed. Settled with D-10 in Phase 5; ADR-014's standalone Kanon-managed App moves to after 1.0 (Q-5) |
+| 015 Pull Request Lifecycle | Accepted; depends on ADR-014. Amended per stage by D-7 and D-10 |
 
 In step 4 of section 1.7, ADR-001, ADR-004, ADR-005, ADR-007 and ADR-010 each receive a consequence note pointing to the new roadmap and naming the decision that will amend them, so no accepted record contradicts the roadmap of record.
 
@@ -96,13 +96,13 @@ In step 4 of section 1.7, ADR-001, ADR-004, ADR-005, ADR-007 and ADR-010 each re
 | D-8 | People and approvals: roles, approvers per work type, assignment and handoff of parallel work; specialist roles per stage | 3 |
 | D-14 | Conduct extension (amends ADR-008 and the conduct standard): no inference from incomplete evidence; explanation at the person's level; guidance without taking over | 3 |
 | D-9 | Status and the lifecycle view: sources, cross-branch reading, actions per person, planned work ahead | 4 |
-| D-10 | Integrations: host and tracker interfaces; GitHub and GitHub Projects; CLI fallback; settles ADR-014, ADR-015 and ADR-016 | 5 |
+| D-10 | Integrations: host and tracker interfaces; GitHub and GitHub Projects; CLI fallback; settles ADR-014 and ADR-016; amends ADR-015 per stage (with D-7) | 5 |
 | D-13 | Pantheon: repository, entry types, submission checks, review, adoption at pinned versions (amends ADR-004) | 6 |
 | D-11 | Harness and model neutrality: adapters, generated files, model choice per role | 7 |
 
 ### 1.5 Draft Roadmap
 
-**Release 1.0 (Q-1, Q-6):** one project per repository; Git with GitHub, GitHub Projects and a CLI fallback; Claude Code and a generic `AGENTS.md` adapter; the default lifecycle; status and lifecycle view; the Pantheon; setup for new and existing repositories; published as `kanon-engine` on PyPI. GitHub Projects is kept in 1.0 as an assessment: it uses the same host and App, and Q-1 option (b) named only GitLab and Jira.
+**Release 1.0 (Q-1, Q-6):** one project per repository; Git with GitHub, GitHub Projects and a CLI fallback; Claude Code and a generic `AGENTS.md` adapter; the default lifecycle; status and lifecycle view; the Pantheon; setup for new and existing repositories; published as `kanon-engine` on PyPI. Whether GitHub Projects is in 1.0 is open (Q-11); the default is after 1.0, with Phase 5 then limited to the GitHub host and cloud session parity.
 
 **Branches (Q-2, Q-10):** plain names carrying the work key, for example core `KAN-12-metrics-page` and stage `implementation/info-card/KAN-12-metrics-page`, `implementation/usage-call/v2/KAN-12-metrics-page`. Details in D-7 and D-12.
 
@@ -125,7 +125,7 @@ In step 4 of section 1.7, ADR-001, ADR-004, ADR-005, ADR-007 and ADR-010 each re
 | Item | State | Outcome |
 |---|---|---|
 | Cloud agent parity (`kanon/cloud-agent-parity/plan`, `/CA-1`) | Plan approved, paused; its work file exists only on those branches | Superseded; its work file copied to `kanon/archive/` in step 4; input to Phase 5; the owner then deletes its branches (A-1, Q-9) |
-| Review and action records | Parked; round D2 unreviewed | Superseded and archived in step 4; input to Phases 4 and 5 (Q-9) |
+| Review and action records | Parked; fixes after round D2 unreviewed | Superseded and archived in step 4; input to Phases 4 and 5 (Q-9) |
 | `guard-bypass-fixes` branch | Unreviewed | Input to the D-3 reassessment in Phase 2 |
 | Phase 1 action A-8 | On the owner's Desk; on 2026-12-07 `origin` holds only `main`, `guard-bypass-fixes` and the two cloud agent parity branches | Marked done when the owner confirms; its "kept" list is superseded by A-1 below |
 | This repository's own branches | `kanon/<work>/plan` and item branches (P1-09) | Kept until Phases 2 and 3 deliver work keys and the new scheme |
@@ -156,6 +156,7 @@ The questions were put to the owner in chat on 2026-12-07 with the options below
 | 2026-12-07 | Q-8 Pinax. (a) dropped from the core; work files are the tickets; trackers through D-10; (b) Pinax as the default tracker. Recommended and default: (a) | 2026-12-07: (a), dropped from the core |
 | 2026-12-07 | Q-9 Paused and parked work. (a) cloud agent parity and review and action records superseded, archived and used as inputs; their branches deleted by the owner; (b) kept paused. Recommended and default: (a) | 2026-12-07: (a), superseded |
 | 2026-12-07 | Q-10 Identifier scheme. (a) numbered work with parts named in words; (b) dotted codes (`12.2.7`); (c) prefixed keys (`KAN-12`, `KAN-12/2`). Recommended and default: (a) | 2026-12-07: (c), prefixed keys |
+| 2026-12-07 | Q-11 GitHub Projects (raised by review F-19). (a) in 1.0, in Phase 5, since it uses the same host and App; (b) after 1.0 with GitLab and Jira. Recommended: (a). Default: (b), since Q-1(a) as answered did not name it | open |
 
 ## 3. Actions
 
@@ -176,6 +177,7 @@ Only after this work merges, since step 4 archives the cloud agent parity work f
 | Round | Items | Reviewer | Verdict | Blocking | Outcome |
 |---|---|---|---|---|---|
 | P1 | Plan (b726edd) | Kritos (`kritos-reviewer` agent) | correct | F-1 to F-3 | F-1: GitLab and Jira moved after 1.0 to match Q-1; GitHub Projects kept in 1.0 as a stated assessment. F-2: ADR-007 effect stated in full. F-3: phase references and Pinax effects stated for ADR-001, 004, 005, 007 and 010; step 4 adds consequence notes. Non-blocking F-4 (proposed ADRs settled in Phases 2 and 5; ADR-012 never written), F-5 (D-14), F-6 to F-9 (evidence and citations), F-10 (questions restored with defaults; Q-1(a) states the scope asked in chat), F-11 (intended Phase 2 changes named), F-12 (stages named; D-6 contents), F-13 (mappings), F-14 (A-1 after the archive), F-15 (A-8 state), F-16 (Phases 0 and 1 kept), F-17 (migration and release items; roster in D-8) and F-18 (assessments labelled) applied |
+| P2 | P1 fixes (7a2ccb1) | Kritos (`kritos-reviewer` agent) | pass | None | F-1 to F-3 closed; F-4 to F-18 confirmed. Non-blocking F-19 (GitHub Projects inferred, now Q-11), F-20 (ADR-007 source of truth), F-21 (D2 state), F-22 (ADR-015 amended, not settled) and F-23 (standalone App after 1.0) applied; F-24 (confirmation and reply as separate steps) left as the repository convention used in Phase 1 A-8 |
 
 ## 5. Decision
 

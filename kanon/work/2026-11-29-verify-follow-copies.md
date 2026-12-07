@@ -1,14 +1,14 @@
 ---
 type: work
-status: awaiting-approval
-updated: 2026-11-29
+status: complete
+updated: 2026-12-06
 ---
 
 # Verify Follow Copies
 
 > **Summary:** Two `kanon verify` fixes. `history_of` stops following a work file at a copy entry, so it is judged on its own
 > history (M-5); the instruction-file scan skips paths Git ignores under `.claude/`, such as worktrees (added by the owner).
-> **Decision needed:** Review and merge pull request #14 on GitHub; the merge is the approval.
+> **Decision needed:** None. The owner merged pull request #14 on 2026-11-30, which approves the result.
 
 ## 1. Plan
 

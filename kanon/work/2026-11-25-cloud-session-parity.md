@@ -1,14 +1,14 @@
 ---
 type: work
-status: in-progress
-updated: 2026-11-30
+status: complete
+updated: 2026-12-06
 ---
 
 # Cloud Session Parity
 
 > **Summary:** Part of Phase 1 completion: move cloud sessions towards everything a local session can do, through the
 > Kanon App where possible. Probe the cloud limits again, let the App sign in without `GET /app`, report stale installs.
-> **Decision needed:** None. The owner accepted the R3 fixes on 2026-11-25; the merge of the pull request approves the result and ADR-016.
+> **Decision needed:** None. The owner merged pull request #15 on 2026-11-30, which approves the result and ADR-016.
 
 ## 1. Plan
 

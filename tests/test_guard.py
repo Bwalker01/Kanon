@@ -249,6 +249,29 @@ def test_reviewer_misses_from_round_c2_are_blocked(command):
     assert guard.reviewer_write(command, PROJECT, HOME, PROJECT, SCRATCH)
 
 
+@pytest.mark.parametrize("command", [  # K-420 to K-425: bypasses found in round C5
+    "mv README.md /tmp/x", "mv -t /tmp README.md", "rsync --remove-source-files README.md /tmp/x",
+    "ln README.md /tmp/hl", "echo --help > README.md", "true -h > README.md", "git commit -am --help",
+    "echo '[[' > README.md", "echo [[ > README.md", "grep -c '[[' f > README.md", "git config --unset user.name",
+    "git config --unset-all user.name", "git config --remove-section user",
+    "python3 -Ic \"open('README.md','w').write('x')\"", "node --eval \"require('fs').writeFileSync('README.md','x')\"",
+    "python3 -c\"open('README.md','w').write('x')\"", "sudo -u root cp /tmp/x README.md",
+    "env -S 'cp /tmp/x README.md'", "echo x >& README.md", "(cd /tmp);echo x > README.md",
+])
+def test_reviewer_bypasses_from_round_c5_are_blocked(command):
+    assert guard.reviewer_write(command, PROJECT, HOME, PROJECT, SCRATCH)
+
+
+@pytest.mark.parametrize("command", [  # the C5 fixes keep these reads and probes allowed
+    "mv /tmp/a /tmp/b", "ln -s /home/user/project/README.md /tmp/l", "ln -sf README.md /tmp/l",
+    "rsync -a README.md /tmp/x", "cp --help", "kanon desk --help > /tmp/h", "ls 2>&1 | head", "git status 2>&1",
+    "[[ 3 > 2 ]] && echo y > /tmp/y", "git config --get user.name", "sudo -u root cat README.md",
+    "(cd /tmp && echo x > a); ls", "python3 -Ic \"open('/tmp/a','w').write('x')\"",
+])
+def test_reviewer_commands_kept_allowed_after_round_c5(command):
+    assert guard.reviewer_write(command, PROJECT, HOME, PROJECT, SCRATCH) is None
+
+
 @pytest.mark.parametrize("command,blocked", [  # K-384
     ("kanon branch merge phase-1-plan P1-09", True), ("kanon branch start phase-1-plan P1-09", True),
     ("uv run kanon branch start phase-1-plan P1-09", True), ("kanon branch status phase-1-plan", False),

@@ -366,10 +366,13 @@ GIT_READ_FORMS = {"stash": {"list", "show"}, "branch": {"--list", "-l", "--show-
 FILE_WRITERS = {"cp", "mv", "rm", "rmdir", "touch", "mkdir", "chmod", "chown", "ln", "tee", "truncate", "install",
                 "dd", "patch", "unlink", "shred", "rsync"}
 KANON_WRITES = {"init", "sync", "new", "approve", "request-changes", "transcribe", "profile", "desk"}
-REDIRECTS = {">", ">>", ">|", "&>", "&>>"}
+REDIRECTS = {">", ">>", ">|", "&>", "&>>", ">&"}
 CODE_WRITES = re.compile(r"\bopen\([^)]*['\"][wax]\+?b?['\"]|\.write_(?:text|bytes)\(|\bwriteFileSync\b"
                          r"|shutil\.(?:copy\w*|move)\(")
-DESTINATION_ONLY = {"cp", "mv", "rsync", "install", "ln"}
+DESTINATION_ONLY = {"cp", "rsync", "install", "ln"}  # `mv`, `rsync --remove-source-files` and hard links: every operand (K-420)
+GIT_CONFIG_WRITES = {"--unset", "--unset-all", "--remove-section", "--rename-section", "--add", "--replace-all"}
+SUDO_VALUES = {"-u", "-g", "-C", "-D", "-h", "-p", "-U", "-r", "-t", "--user", "--group", "--chdir", "--host",
+               "--prompt", "--other-user", "--role", "--type", "--close-from"}
 HEREDOC = re.compile(r"<<-?\s*(['\"]?)([A-Za-z_][A-Za-z0-9_]*)\1")
 
 
@@ -390,7 +393,7 @@ def _without_heredoc_bodies(command: str) -> str:
     return "\n".join(out)
 
 
-OPERATORS = sorted(["&>>", "<<<", ">>", "&&", "||", "&>", ">|", "<>", "<<", ";;", ">", "<", "|", ";", "&", "(", ")", "\n"],
+OPERATORS = sorted(["&>>", "<<<", ">>", "&&", "||", "&>", ">&", ">|", "<>", "<<", ";;", ">", "<", "|", ";", "&", "(", ")", "\n"],
                    key=len, reverse=True)
 PUNCTUATION = set("<>|;&()\n")
 
@@ -446,10 +449,15 @@ def _command(stage: list[str]) -> tuple[str, list[str]]:
     while True:
         if word == "env":
             while args and (args[0].startswith("-") or re.fullmatch(r"[A-Za-z_]\w*=.*", args[0])):
-                args = args[2:] if args[0] in ("-u", "-C", "--unset", "--chdir", "-S") else args[1:]
+                if args[0] in ("-S", "--split-string") and len(args) > 1:  # the string is the command (K-425)
+                    args = [*args[1].split(), *args[2:]]
+                    continue
+                args = args[2:] if args[0] in ("-u", "-C", "--unset", "--chdir") else args[1:]
         elif word in WRAPPERS or word == "xargs":
             while args and args[0].startswith("-"):
-                args = args[2:] if word in ("timeout", "nice", "xargs") and args[0] in ("-n", "-s", "-k", "-P", "-I", "-L", "-d", "-a") else args[1:]
+                takes_value = (word in ("timeout", "nice", "xargs") and args[0] in ("-n", "-s", "-k", "-P", "-I", "-L", "-d", "-a")) \
+                    or (word == "sudo" and args[0] in SUDO_VALUES)  # `sudo -u root` runs no program `root` (K-425)
+                args = args[2:] if takes_value else args[1:]
             if word == "timeout" and args and re.fullmatch(r"[\d.]+[smhd]?", args[0]):
                 args = args[1:]
         elif word == "uv" and args[:1] == ["run"]:
@@ -498,80 +506,104 @@ def reviewer_write(command: str, cwd: str, home: str, project: str, scratch: lis
         return _inside(target, keep_out) and not _inside(target, allowed)
 
     def judge(text: str, depth: int = 0) -> str | None:
-        here = cwd
+        here, outer = cwd, []  # `outer`: the folder to return to when a subshell closes (K-425)
         words = _shell_words(_without_heredoc_bodies(text))
         for unit in _units(words):
-            for stage in _stages(unit):
-                assign = [t for t in stage if re.fullmatch(r"[A-Za-z_]\w*=.*", t)]
-                for token in assign:
-                    name, value = token.split("=", 1)
-                    names[name] = "/tmp/mktemp" if value.startswith("$(mktemp") or value.startswith("`mktemp") \
-                        else expand(value)
-                word, args = _command(stage)
-                args = [a for i, a in enumerate(args) if a != "<" and (i == 0 or args[i - 1] != "<")]
-                if "--help" in args or "-h" in args[:1]:
-                    continue
-                if word in SHELLS and depth < 3:
-                    for inner in _inner_commands([word, *args]):
-                        reason = judge(inner, depth + 1)
-                        if reason:
-                            return reason
-                if word == "cd":
-                    target = expand(args[0].strip("'\"")) if args else home
-                    if target:
-                        here = _join(here, target)
-                    else:
-                        here = _norm("/tmp/unknown")
-                    continue
-                if word == "find":
-                    start = next((a for a in args if not a.startswith("-")), ".")
-                    if any(a in ("-delete", "-fprint", "-fprint0", "-fprintf", "-fls") for a in args) and in_project(start, here):
-                        return "the reviewer may not change project files (`find -delete` or `-fprint`)"
-                if word == "find" and any(a in ("-exec", "-execdir", "-ok") for a in args):
-                    start = next((a for a in args if not a.startswith("-")), ".")
-                    position = next(i for i, a in enumerate(args) if a in ("-exec", "-execdir", "-ok"))
-                    inner = args[position + 1:]
-                    if inner and _verb(inner[0]) in FILE_WRITERS | {"sed", "perl"} and in_project(start, here):
-                        return f"the reviewer may not change project files (`find -exec {inner[0]}`)"
-                if word == "git":
-                    folder, sub, rest = _git_parts(args)
-                    place = folder if folder else "."
-                    reads = GIT_READ_FORMS.get(sub)
-                    writes = sub in GIT_WRITES or (reads is not None and sub != "worktree" and bool(rest)
-                                                   and not any(r in reads for r in rest))
-                    if sub == "stash" and not rest:
-                        writes = True
-                    if sub == "tag" and (not rest or rest[0] in ("-l", "--list", "--contains", "--points-at", "-n")):
-                        writes = False  # listing tags (K-363)
-                    if sub == "config" and len([r for r in rest if not r.startswith("-")]) == 1:
-                        writes = False  # `git config <key>` reads one value
-                    if writes and in_project(place, here):
-                        return f"the reviewer may not change the repository (`git {sub}`)"
-                elif word == "kanon" and args and (args[0] in KANON_WRITES or
-                                                   (args[0] == "branch" and args[1:2] != ["status"])):
-                    return f"the reviewer may not run `kanon {' '.join(args[:2])}`"  # branch writes too (K-384)
-                elif word in ("sed", "perl") and any(re.match(r"-\w*i|--in-place", a) for a in args):
-                    if any(in_project(a, here) for a in args if not a.startswith("-")):
-                        return f"the reviewer may not edit project files (`{word} -i`)"
-                elif word in FILE_WRITERS:
-                    operands = [a for a in args if not a.startswith("-")]
-                    if word in DESTINATION_ONLY:  # only the destination is written (K-361)
-                        given = next((args[i + 1] for i, a in enumerate(args[:-1]) if a in ("-t", "--target-directory")), None)
-                        operands = [given] if given else operands[-1:]
-                    if any(in_project(a, here) for a in operands):
-                        return f"the reviewer may not change project files (`{word}`)"
-                for index, token in enumerate(stage if word not in ("[[", "test", "[") else []):
-                    if token in REDIRECTS and index + 1 < len(stage):
-                        target = stage[index + 1]
-                        if target not in ("/dev/null", "/dev/stderr", "/dev/stdout") and in_project(target, here):
-                            return "the reviewer may not write project files (redirection)"
-                code = next((args[i + 1] for i, a in enumerate(args[:-1]) if a in ("-c", "-e")), None) \
-                    if word.startswith(("python", "node", "ruby", "perl")) else None
-                if code and CODE_WRITES.search(code):  # judge the paths the code names, not the folder (K-362)
-                    literals = re.findall(r"['\"]([^'\"]+)['\"]", code)
-                    if any(in_project(l, here) for l in literals if not re.fullmatch(r"[wax]\+?b?|r", l)):
-                        return "the reviewer may not write project files from code"
+            outer += [here] * unit.count("(")
+            reason = judge_unit(unit, here, depth)
+            if isinstance(reason, str):
+                return reason
+            here = reason[0]
+            for _ in range(unit.count(")")):
+                if outer:
+                    here = outer.pop()
         return None
+
+    def judge_unit(unit: list[str], here: str, depth: int):
+        """A reason to block, or (the folder after the unit,)."""
+        for stage in _stages(unit):
+            assign = [t for t in stage if re.fullmatch(r"[A-Za-z_]\w*=.*", t)]
+            for token in assign:
+                name, value = token.split("=", 1)
+                names[name] = "/tmp/mktemp" if value.startswith("$(mktemp") or value.startswith("`mktemp") \
+                    else expand(value)
+            word, args = _command(stage)
+            args = [a for i, a in enumerate(args) if a != "<" and (i == 0 or args[i - 1] != "<")]
+            # help output: skip the program's own checks, never its redirections, and never for git (K-421)
+            help_only = word != "git" and ("--help" in args or args[:1] == ["-h"])
+            if word in SHELLS and depth < 3 and not help_only:
+                for inner in _inner_commands([word, *args]):
+                    reason = judge(inner, depth + 1)
+                    if reason:
+                        return reason
+            if word == "cd":
+                target = expand(args[0].strip("'\"")) if args else home
+                if target:
+                    here = _join(here, target)
+                else:
+                    here = _norm("/tmp/unknown")
+                continue
+            if help_only:
+                pass
+            elif word == "find":
+                start = next((a for a in args if not a.startswith("-")), ".")
+                if any(a in ("-delete", "-fprint", "-fprint0", "-fprintf", "-fls") for a in args) and in_project(start, here):
+                    return "the reviewer may not change project files (`find -delete` or `-fprint`)"
+            if word == "find" and not help_only and any(a in ("-exec", "-execdir", "-ok") for a in args):
+                start = next((a for a in args if not a.startswith("-")), ".")
+                position = next(i for i, a in enumerate(args) if a in ("-exec", "-execdir", "-ok"))
+                inner = args[position + 1:]
+                if inner and _verb(inner[0]) in FILE_WRITERS | {"sed", "perl"} and in_project(start, here):
+                    return f"the reviewer may not change project files (`find -exec {inner[0]}`)"
+            if help_only:
+                pass
+            elif word == "git":
+                folder, sub, rest = _git_parts(args)
+                place = folder if folder else "."
+                reads = GIT_READ_FORMS.get(sub)
+                writes = sub in GIT_WRITES or (reads is not None and sub != "worktree" and bool(rest)
+                                               and not any(r in reads for r in rest))
+                if sub == "stash" and not rest:
+                    writes = True
+                if sub == "tag" and (not rest or rest[0] in ("-l", "--list", "--contains", "--points-at", "-n")):
+                    writes = False  # listing tags (K-363)
+                if sub == "config" and len([r for r in rest if not r.startswith("-")]) == 1 \
+                        and not GIT_CONFIG_WRITES & set(rest):  # `--unset` and similar write (K-423)
+                    writes = False  # `git config <key>` reads one value
+                if writes and in_project(place, here):
+                    return f"the reviewer may not change the repository (`git {sub}`)"
+            elif word == "kanon" and args and (args[0] in KANON_WRITES or
+                                               (args[0] == "branch" and args[1:2] != ["status"])):
+                return f"the reviewer may not run `kanon {' '.join(args[:2])}`"  # branch writes too (K-384)
+            elif word in ("sed", "perl") and any(re.match(r"-\w*i|--in-place", a) for a in args):
+                if any(in_project(a, here) for a in args if not a.startswith("-")):
+                    return f"the reviewer may not edit project files (`{word} -i`)"
+            elif word in FILE_WRITERS:
+                operands = [a for a in args if not a.startswith("-")]
+                moves = (word == "rsync" and "--remove-source-files" in args) or \
+                    (word == "ln" and not any(re.fullmatch(r"-\w*s\w*|--symbolic", a) for a in args))
+                if word in DESTINATION_ONLY and not moves:  # only the destination is written (K-361, K-420)
+                    given = next((args[i + 1] for i, a in enumerate(args[:-1]) if a in ("-t", "--target-directory")), None)
+                    operands = [given] if given else operands[-1:]
+                if any(in_project(a, here) for a in operands):
+                    return f"the reviewer may not change project files (`{word}`)"
+            # K-422 (redirections after `test` and `[`) is a known limit: its fix reopened `echo [[ > x` (K-440)
+            for index, token in enumerate(stage if word not in ("[[", "test", "[") else []):
+                if token in REDIRECTS and index + 1 < len(stage):
+                    target = stage[index + 1]
+                    if token == ">&" and re.fullmatch(r"\d+|-", target):
+                        continue  # `2>&1` duplicates a descriptor
+                    if target not in ("/dev/null", "/dev/stderr", "/dev/stdout") and in_project(target, here):
+                        return "the reviewer may not write project files (redirection)"
+            # any argument holding writing code, however it is passed: `-c`, `-Ic`, `--eval`, attached (K-424)
+            attached = [re.sub(r"^-[A-Za-z]*?[ceE]", "", a, count=1) for a in args if re.match(r"-[A-Za-z]", a)]
+            codes = [a for a in [*args, *attached] if CODE_WRITES.search(a)] \
+                if word.startswith(("python", "node", "ruby", "perl")) and not help_only else []
+            for code in codes:  # judge the paths the code names, not the folder (K-362)
+                literals = re.findall(r"['\"]([^'\"]+)['\"]", code)
+                if any(in_project(l, here) for l in literals if not re.fullmatch(r"[wax]\+?b?|r", l)):
+                    return "the reviewer may not write project files from code"
+        return (here,)
 
     return judge(command)
 

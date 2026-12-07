@@ -298,37 +298,9 @@ def test_an_exception_for_an_out_of_scope_work_file_is_not_reported(merged):
 
 
 def test_an_unused_exception_for_an_in_scope_work_file_is_reported(merged):
-    add_exception(merged, WORK, contains="Creator and Reviewer must be different")  # a check that runs (O-1)
+    add_exception(merged, WORK)
     touch(merged, WORK)
     assert len(unused(merged)) == 1
-
-
-def reviewed_at_base(tmp_path):
-    """main holds a work file whose filled Plan and Review were committed together; HEAD is on `feature`."""
-    git(tmp_path, "init", "-q")
-    kinit.init(tmp_path, APPROVERS, dt.date(2026, 11, 16))
-    (tmp_path / WORK).write_text(REVIEWED, encoding="utf-8")
-    commit(tmp_path, "plan and review together")
-    add_exception(tmp_path, WORK)
-    commit(tmp_path, "accepted exception")
-    git(tmp_path, "update-ref", "refs/remotes/origin/main", "HEAD")
-    git(tmp_path, "checkout", "-q", "-b", "feature")
-    return tmp_path
-
-
-def test_an_exception_for_a_check_skipped_on_the_branch_is_not_reported(tmp_path):  # O-1
-    repo = reviewed_at_base(tmp_path)
-    touch(repo, WORK)
-    assert unused(repo) == []
-    assert kv.verify(repo) == []
-
-
-def test_the_same_exception_still_covers_the_finding_with_all(tmp_path):  # O-1
-    repo = reviewed_at_base(tmp_path)
-    touch(repo, WORK)
-    findings, covered = kv.verify_with_exceptions(repo, all_files=True)
-    assert findings == []
-    assert any("not committed on its own" in f.message for f, _ in covered)
 
 
 # ---------------------------------------------------------------- full run

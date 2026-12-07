@@ -1,6 +1,6 @@
 ---
 type: work
-status: in-progress
+status: awaiting-approval
 updated: 2026-12-07
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-12-07
 
 > **Summary:** Between Phase 1 and Phase 2: re-evaluate the roadmap against the owner's direction of 2026-12-07
 > (`kanon/sources.md`, section 21) and existing decisions, toward a releasable Kanon. Draft in section 1.5.
-> **Decision needed:** None. Plan approved by Bwalker01 on 2026-12-07.
+> **Decision needed:** Approve the result (roadmap, ADR-017, ADR notes, archives, `CA-1` tag in A-1) by merging its pull request.
 
 ## 1. Plan
 
@@ -164,7 +164,7 @@ The questions were put to the owner in chat on 2026-12-07 with the options below
 |---|---|---|---|---|
 | A-1 | Tag the unreviewed CA-1 code, then delete the two cloud agent parity branches on GitHub | Bwalker01 | | no |
 
-### A-1: Delete the Cloud Agent Parity Branches
+### A-1: Tag CA-1, Then Delete the Cloud Agent Parity Branches
 
 Only after this work merges, since step 4 archives the cloud agent parity work file from those branches. `CA-1` holds code built but never reviewed (`d462a7d`: the workflow-mode worker command and 22 tests); the tag in step 1 keeps it for Phase 5, since deleting the branch alone would discard it.
 
@@ -180,6 +180,7 @@ Only after this work merges, since step 4 archives the cloud agent parity work f
 | P1 | Plan (b726edd) | Kritos (`kritos-reviewer` agent) | correct | F-1 to F-3 | F-1: GitLab and Jira moved after 1.0 to match Q-1; GitHub Projects kept in 1.0 as a stated assessment. F-2: ADR-007 effect stated in full. F-3: phase references and Pinax effects stated for ADR-001, 004, 005, 007 and 010; step 4 adds consequence notes. Non-blocking F-4 (proposed ADRs settled in Phases 2 and 5; ADR-012 never written), F-5 (D-14), F-6 to F-9 (evidence and citations), F-10 (questions restored with defaults; Q-1(a) states the scope asked in chat), F-11 (intended Phase 2 changes named), F-12 (stages named; D-6 contents), F-13 (mappings), F-14 (A-1 after the archive), F-15 (A-8 state), F-16 (Phases 0 and 1 kept), F-17 (migration and release items; roster in D-8) and F-18 (assessments labelled) applied |
 | P2 | P1 fixes (7a2ccb1) | Kritos (`kritos-reviewer` agent) | pass | None | F-1 to F-3 closed; F-4 to F-18 confirmed. Non-blocking F-19 (GitHub Projects inferred, now Q-11), F-20 (ADR-007 source of truth), F-21 (D2 state), F-22 (ADR-015 amended, not settled) and F-23 (standalone App after 1.0) applied; F-24 (confirmation and reply as separate steps) left as the repository convention used in Phase 1 A-8 |
 | R1 | Result (8e51ed7) | Kritos (`kritos-reviewer` agent) | correct | F-25, F-27 | F-25: `CA-1` holds unreviewed code; the archive now copies the work file from `CA-1` (`d462a7d`) with its hand-off note, and A-1 tags that commit before the branches are deleted. Section 1.6 is left as approved so the plan approval holds; the change is recorded here and in A-1. F-27: Phase 5 ticket work and both exit conditions restored. Non-blocking F-26 (ADR-017 number in the archive), F-28 (roadmap details), F-29 and F-30 (ADR notes and sources), F-31 and F-32 (ADR-017 basis and consequence) and F-33 (roadmap status line) applied; the archive's four-line summary block is accepted as inherited text |
+| R2 | R1 fixes (37cbf51) | Kritos (`kritos-reviewer` agent) | pass | None | F-25 and F-27 closed; the archive matches `CA-1` at `d462a7d` apart from frontmatter and the Archived line; A-1's commands checked. Non-blocking F-34 (A-1 heading) and F-35 (Phase 7 wording) applied; F-36: the pull request description names the `archive/cloud-agent-parity-CA-1` tag, so the merge approves it knowingly |
 
 ## 5. Decision
 
@@ -189,4 +190,6 @@ Only after this work merges, since step 4 archives the cloud agent parity work f
 
 ## 6. Cost
 
-Recorded when work starts.
+| Step | Output (main) | Output (subagents) | Cache writes | Cache reads | Estimated cost |
+|---|---|---|---|---|---|
+| Inter-phase plan, reviews P1, P2, R1, R2 and result | 54,701 | 55,551 | 306,489 | 9,520,341 | not yet calculated (Claude Code has not updated its estimate) |

@@ -1,7 +1,7 @@
 ---
 type: decision
 status: accepted
-updated: 2026-11-16
+updated: 2026-12-07
 ---
 
 # ADR-001: Scope and Purpose
@@ -31,3 +31,4 @@ updated: 2026-11-16
 
 - The requirement-to-release pipeline is the engine's primary flow.
 - Each phase is demonstrated in this repository before it is considered complete.
+- Amended by ADR-017 (proposed, 2026-12-07): Kanon is a co-worker, and the pipeline becomes a lifecycle decided in Phase 3. The first outside project moves to the trials at the Phase 3 and Phase 7 exits. "Create tickets" becomes work keys, decided in Phase 2, and Pinax is dropped (`kanon/docs/roadmap.md`; `kanon/work/2026-12-07-inter-phase-roadmap.md` section 1.2).

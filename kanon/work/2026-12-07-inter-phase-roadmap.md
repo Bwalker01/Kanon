@@ -96,13 +96,13 @@ In step 4 of section 1.7, ADR-001, ADR-004, ADR-005, ADR-007 and ADR-010 each re
 | D-8 | People and approvals: roles, approvers per work type, assignment and handoff of parallel work; specialist roles per stage | 3 |
 | D-14 | Conduct extension (amends ADR-008 and the conduct standard): no inference from incomplete evidence; explanation at the person's level; guidance without taking over | 3 |
 | D-9 | Status and the lifecycle view: sources, cross-branch reading, actions per person, planned work ahead | 4 |
-| D-10 | Integrations: host and tracker interfaces; GitHub and GitHub Projects; CLI fallback; settles ADR-014 and ADR-016; amends ADR-015 per stage (with D-7) | 5 |
+| D-10 | Integrations: host and tracker interfaces; GitHub and GitHub Projects (Q-11); CLI fallback; settles ADR-014 and ADR-016; amends ADR-015 per stage (with D-7) | 5 |
 | D-13 | Pantheon: repository, entry types, submission checks, review, adoption at pinned versions (amends ADR-004) | 6 |
 | D-11 | Harness and model neutrality: adapters, generated files, model choice per role | 7 |
 
 ### 1.5 Draft Roadmap
 
-**Release 1.0 (Q-1, Q-6):** one project per repository; Git with GitHub, GitHub Projects and a CLI fallback; Claude Code and a generic `AGENTS.md` adapter; the default lifecycle; status and lifecycle view; the Pantheon; setup for new and existing repositories; published as `kanon-engine` on PyPI. Whether GitHub Projects is in 1.0 is open (Q-11); the default is after 1.0, with Phase 5 then limited to the GitHub host and cloud session parity.
+**Release 1.0 (Q-1, Q-6):** one project per repository; Git with GitHub, GitHub Projects and a CLI fallback; Claude Code and a generic `AGENTS.md` adapter; the default lifecycle; status and lifecycle view; the Pantheon; setup for new and existing repositories; published as `kanon-engine` on PyPI. GitHub Projects is in 1.0 (Q-11).
 
 **Branches (Q-2, Q-10):** plain names carrying the work key, for example core `KAN-12-metrics-page` and stage `implementation/info-card/KAN-12-metrics-page`, `implementation/usage-call/v2/KAN-12-metrics-page`. Details in D-7 and D-12.
 
@@ -156,7 +156,7 @@ The questions were put to the owner in chat on 2026-12-07 with the options below
 | 2026-12-07 | Q-8 Pinax. (a) dropped from the core; work files are the tickets; trackers through D-10; (b) Pinax as the default tracker. Recommended and default: (a) | 2026-12-07: (a), dropped from the core |
 | 2026-12-07 | Q-9 Paused and parked work. (a) cloud agent parity and review and action records superseded, archived and used as inputs; their branches deleted by the owner; (b) kept paused. Recommended and default: (a) | 2026-12-07: (a), superseded |
 | 2026-12-07 | Q-10 Identifier scheme. (a) numbered work with parts named in words; (b) dotted codes (`12.2.7`); (c) prefixed keys (`KAN-12`, `KAN-12/2`). Recommended and default: (a) | 2026-12-07: (c), prefixed keys |
-| 2026-12-07 | Q-11 GitHub Projects (raised by review F-19). (a) in 1.0, in Phase 5, since it uses the same host and App; (b) after 1.0 with GitLab and Jira. Recommended: (a). Default: (b), since Q-1(a) as answered did not name it | open |
+| 2026-12-07 | Q-11 GitHub Projects (raised by review F-19). (a) in 1.0, in Phase 5, since it uses the same host and App; (b) after 1.0 with GitLab and Jira. Recommended: (a). Default: (b), since Q-1(a) as answered did not name it | 2026-12-07: (a), in 1.0: "Approve, Projects in 1.0" |
 
 ## 3. Actions
 

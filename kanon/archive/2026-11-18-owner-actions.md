@@ -1,13 +1,13 @@
 ---
-type: work
-status: parked
-updated: 2026-11-18
+type: archive
+status: superseded
+updated: 2026-12-07
 ---
 
 # Owner actions
 
 > **Summary:** Track every action only the owner can take in `kanon/REVIEW.md`, with step-by-step instructions in a setup guide, kept current by Metis.
-> **Decision needed:** None yet.
+> **Archived 2026-12-07.** Superseded by the Desk and Atlas (`2026-11-18-desk-and-atlas.md`, ADR-011), which list owner actions in place of `kanon/REVIEW.md`; closed by the owner on 2026-12-07.
 
 ## 1. Plan
 

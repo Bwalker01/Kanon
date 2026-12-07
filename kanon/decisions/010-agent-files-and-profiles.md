@@ -1,7 +1,7 @@
 ---
 type: decision
 status: accepted
-updated: 2026-11-18
+updated: 2026-12-07
 ---
 
 # ADR-010: Agent Files and Profiles
@@ -33,3 +33,4 @@ updated: 2026-11-18
 - ADR-009: `AGENTS.md` and `CLAUDE.md` are not part of Kanon's layout.
 - The conduct standard's profile location changed accordingly (2026-11-18).
 - A fresh clone needs one `kanon sync`; assistants that read only `AGENTS.md` wait for Phase 5.
+- Roadmap of 2026-12-07: assistants that read only `AGENTS.md` are Phase 7, under a harness neutrality decision in that phase (`kanon/docs/roadmap.md`).

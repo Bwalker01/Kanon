@@ -1,7 +1,7 @@
 ---
 type: decision
 status: accepted
-updated: 2026-11-16
+updated: 2026-12-07
 ---
 
 # ADR-007: GitHub Mode and Cost Control
@@ -31,3 +31,4 @@ updated: 2026-11-16
 ## Consequences
 
 - Branches, pull requests and Kanon's identity (a GitHub App) in Phase 1; the Project board in Phase 2 (owner, 2026-11-17).
+- Roadmap of 2026-12-07: the Project board moves to Phase 5; per-stage pull requests, review rounds and budgets are decided in Phase 3; enforcement and CI gates in Phase 2; hosts beyond GitHub after 1.0 (`kanon/docs/roadmap.md`, `kanon/work/2026-12-07-inter-phase-roadmap.md` section 1.2).

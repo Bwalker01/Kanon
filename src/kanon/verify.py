@@ -510,7 +510,10 @@ def verify_with_exceptions(root: Path, all_files: bool = False
 
 
 def _covers_skipped(exception, skipped: dict[str, list[tuple[str, str]]]) -> bool:
-    """Whether an exception covers a check that was skipped this run, so it cannot be judged unused (O-1)."""
+    """Whether an exception covers a check that was skipped this run, so it cannot be judged unused (O-1).
+
+    Only the VS-1 shortcut is recorded as a skip. Limit (E-2): an exception whose text also matches a
+    `loop` check that ran and found nothing is held back too; no current `loop` message shares such text."""
     return any(rule == exception.rule and exception.contains.lower() in message.lower()
                for rule, message in skipped.get(exception.path, []))
 

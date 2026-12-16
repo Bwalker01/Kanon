@@ -11,7 +11,7 @@ updated: 2026-12-16
 
 ## Context
 
-- The engine is 15 flat modules (4,977 lines); Git access and work-file parsing are duplicated in five modules (Phase 2 work file, section 1.1).
+- The engine is 15 flat modules (4,977 lines); Git access is spread over seven modules and work-file parsing over five (Phase 2 work file, section 1.1).
 - The roadmap needs replaceable lifecycles, branch strategies, hosts, trackers and harnesses, and one format for built-ins and Pantheon entries (`kanon/docs/roadmap.md`, Phases 2 and 6).
 
 ## Decision
@@ -21,17 +21,17 @@ updated: 2026-12-16
 
   | Interface | Input | Output | Default |
   |---|---|---|---|
-  | Lifecycle | work | stages, allowed status changes, exit checks | Phase 1 flow: planning, in progress, awaiting approval, complete |
-  | Branch strategy | work, part | branch names, merge targets, merge checks | Phase 1 plan and item branches, then ADR-022 |
+  | Lifecycle | work | stages, allowed status changes, exit checks | Phase 1 flow: planning, in progress, awaiting approval, complete, parked |
+  | Branch strategy | work, part | branch names, merge targets, merge order | Phase 1 plan and item branches, then ADR-022 |
   | Review policy | work, change | reviewer, round limit, free checks to run first | Kritos; limit from `kanon.toml` |
   | Host | branch, work | push, pull request state changes, merge events | GitHub through Kanon's App |
   | Tracker | work key | ticket context in, tickets out | none (work files are the tickets) |
-  | Harness | project, person | agent files, permission rules, hooks | Claude Code |
+  | Harness | project, person | agent files and the harness's own settings | Claude Code |
   | Standards profile | project files | lint, format, type, test and coverage commands; thresholds | Python (ADR-021) |
 
-- **Commands mapped:** `new`, `status`, `questions` and `desk` read work through the lifecycle; `branch` uses the branch strategy; `github` is the host; `sync` is the harness; `profile` edits the person; `usage` and `init` are services; `approve`, `request-changes`, `transcribe`, `verify` and the guard are enforcement.
+- **Commands mapped:** `new`, `status`, `questions` and `desk` read work through the lifecycle; `branch` uses the branch strategy; `github` is the host; `sync` drives the harness; `profile` edits the person; `usage`, `init` and `docs` (ADR-020) are services; `approve`, `request-changes`, `transcribe`, `verify`, the merge hook and the guard are enforcement.
 - **Plugin format:** a folder holding `kanon-plugin.toml` (name, version, kind, `requires-kanon`, entry) plus data files. Data kinds (lifecycle, standards profile, agent) need no code; code kinds name a Python `module:object` that implements the interface. Built-ins ship in the package in the same format; a project selects one per interface under `[modules]` in `kanon.toml`.
-- **Trust boundary (Phase 2):** plugins load only from the package's built-ins and from local paths listed under `[plugins]` in `kanon.toml`. Enforcement (document model, approvals, `verify`, guard) is never a plugin and cannot be replaced. Pinning, hashes and review of outside entries wait for Phase 6.
+- **Trust boundary (Phase 2):** plugins load only from the package's built-ins and from local paths listed under `[plugins]` in `kanon.toml`. Enforcement (document model, approvals, `verify`, the merge-review check, guard and Kanon's deny rules) is never a plugin and cannot be replaced; `kanon sync` installs the guard hook and deny rules whatever harness plugin is chosen. Pinning, hashes and review of outside entries wait for Phase 6.
 - **Structure (owner, Q-9):** layered, with imports pointing one way: `cli` to `services` to `interfaces` and `enforce` to `core`; `builtin` imports only `interfaces`, `model` and `core`.
 
   | Package | Holds |
@@ -39,14 +39,14 @@ updated: 2026-12-16
   | `core` | document model, Git adapter, settings loader |
   | `model` | the entities above |
   | `interfaces` | the seven interfaces and the plugin loader |
-  | `enforce` | approvals, `verify`, guard |
-  | `builtin` | the defaults, each a plugin |
-  | `services` | desk, status, usage, new, sync, init |
+  | `enforce` | approvals (`approve`, `transcribe`, `request-changes`), `verify`, merge hook, guard, deny rules |
+  | `builtin` | the defaults, each a plugin: GitHub host (from `github.py`), Claude Code harness, Phase 1 lifecycle and branch names (from `branch.py`), Kritos review, Python profile |
+  | `services` | desk, status, questions, usage, new, sync, init, profile, docs |
   | `cli` | one module per command |
 
 ## Basis
 
-- Owner answers Q-1 and Q-9 (`kanon/work/2026-12-16-phase-2-core-model-and-refactor.md`, section 2); options compared there: feature slices drift into duplication, separate packages add versioning cost from Phase 2.
+- Owner answers Q-1 and Q-9 with each structure's trade-offs (`kanon/work/2026-12-16-phase-2-core-model-and-refactor.md`, section 2, Q-9).
 - Inter-phase decision D-2 and roadmap Phase 2.
 
 ## Consequences

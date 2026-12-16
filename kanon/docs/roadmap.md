@@ -6,7 +6,7 @@ updated: 2026-12-16
 
 # Roadmap
 
-> **Summary:** Current: Kanon's phases to release 1.0 and after, re-evaluated against the owner's direction of 2026-12-07 (`kanon/sources.md`, sections 21 to 24).
+> **Summary:** Current: Kanon's phases to release 1.0 and after, re-evaluated against the owner's direction of 2026-12-07 and 2026-12-16 (`kanon/sources.md`, sections 21 to 24).
 > Changed only when the plan changes. Basis: `kanon/work/2026-12-07-inter-phase-roadmap.md`, `kanon/work/2026-12-16-phase-2-core-model-and-refactor.md`.
 
 ## 1. Release 1.0

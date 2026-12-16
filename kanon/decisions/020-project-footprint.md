@@ -6,12 +6,12 @@ updated: 2026-12-16
 
 # ADR-020: Project Footprint
 
-> **Decision:** A project holds only its own record. Kanon's conduct standard, role prompts and templates stay in the installed package; `kanon init` commits two files and the `.gitignore` block, and other folders appear on first use.
+> **Decision:** A project holds only its own record. Kanon's conduct standard, role prompts and templates stay in the installed package; `kanon init` writes two files and the `.gitignore` block for commit, and other folders appear on first use.
 > **Status:** Proposed; accepted by the owner's merge of `kanon/work/2026-12-16-phase-2-core-model-and-refactor.md`. Amends ADR-009.
 
 ## Context
 
-- `kanon init` commits 13 files: the roadmap, conduct standard, learnings, sources, five role files, `kanon.toml` and three `.gitkeep` files (`src/kanon/init.py`, lines 96 to 106).
+- `kanon init` writes 13 files for commit: the roadmap, conduct standard, learnings, sources, five role files, `kanon.toml` and three `.gitkeep` files (`src/kanon/init.py`, lines 96 to 106).
 - Engine material copied into each project goes stale when Kanon is upgraded, and the owner asked for a minimal footprint (`kanon/sources.md`, section 21).
 
 ## Decision
@@ -38,7 +38,7 @@ updated: 2026-12-16
 
 ## Consequences
 
-- `kanon init` on an empty repository commits 2 files plus the `.gitignore` block, down from 13; P2-13 tests the exact list.
+- `kanon init` on an empty repository writes 2 files plus the `.gitignore` block, down from 13; P2-13 tests the exact list.
 - Upgrading Kanon updates every project's standard and roles at the next `kanon sync`, with no commit in the project.
 - ADR-008: the conduct standard's home becomes the package; it still changes only by decision record.
 - ADR-009: `docs/`, `archive/` and `decisions/` stay in the layout but appear on first use.

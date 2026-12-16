@@ -6,7 +6,7 @@ updated: 2026-12-16
 
 # ADR-023: Record State
 
-> **Decision:** A work file states the condition for its completion and local Git supplies the event: a work file whose "Approved on merge of pull request #N" row matches a merge commit on `main` is complete, with no further commit.
+> **Decision:** A work file states the condition for its completion and Git supplies the event: when its pull request's merge commit is on `main`, a work file with a matching Result row, or with every item approved, is complete with no further commit.
 > **Status:** Proposed; accepted by the owner's merge of `kanon/work/2026-12-16-phase-2-core-model-and-refactor.md`. Amends ADR-007, ADR-009, ADR-011 and ADR-015.
 
 ## Context
@@ -28,17 +28,19 @@ updated: 2026-12-16
 |---|---|---|
 | Approve plan or item | Decision row written on the work branch before merge | none |
 | Approve result, merge, complete | Merge commit on `main` matching the row's pull request number | other hosts' merge formats through the host interface |
-| Change request | `kanon request-changes` row on the work branch | host change requests read back, Phase 5 |
+| Change request | `kanon request-changes` row on the work branch; `kanon github sync` writes the host's (kept) | read back without a commit, Phase 5 |
 | Resolve an action or finding | Row written on the work branch before merge | after merge: interactive marking, Phase 4 |
-| Close without merge | none | host read-back, Phase 5 |
+| Close without merge | `kanon github sync` writes a row and reopens the work (K-401, kept) | read back without a commit, Phase 5 |
 
-- **Effective state:** tools show the derived state. The frontmatter `status` is the last state written on the branch, and `verify` treats `awaiting-approval` with a matching merge as complete.
+- **Completion rule:** the merge commit "Merge pull request #N" is on `main`, and at that commit the work file has a Result row "Approved on merge of pull request #N", or an approval row for every item in its Work Items with at least one naming #N. The written `status` does not matter. Item rows alone approve only their items.
+- **Effective state:** tools show the derived state; the frontmatter `status` is the last state written on the branch.
+- **Identity:** approval identity follows ADR-003, ADR-013 and ADR-015: the assistant never approves, and a result is approved by a code owner's merge on the host (ADR-019). A merge commit that exists only in a local clone counts for nobody: `main` is read from the host's copy after a fetch, and `verify` in CI checks the merge it runs on.
 - **Existing records** are read as they stand; their rows already state the condition (Q-8).
 - **Out of scope:** status lines in `README.md` and the roadmap, which are documentation.
 
 ## Basis
 
-- Trial on this repository's history, 2026-12-16: of 22 merges into `main`, 10 carried a work file whose row names that merge's pull request number (#4, #6, #9 to #15, #23). Each reads as complete at its merge commit, including #23, the case of `0cb1c88`.
+- Trial on this repository's history, 2026-12-16: of 22 merges into `main`, 10 carried a work file whose row names that merge's pull request. Under the rule, 8 read as complete at the merge: Result rows in #6, #14 and #23 (the case of `0cb1c88`), and single items approved in #9 to #13. Two do not: #15 left items CP-1 and CP-4 unapproved, and #4's row names neither a result nor an item; both keep their written status, which matches what happened.
 - Owner request, `kanon/sources.md` section 22; inter-phase decision D-15 and Q-12.
 
 ## Consequences

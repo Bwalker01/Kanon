@@ -39,6 +39,7 @@ updated: 2026-12-16
 ## Consequences
 
 - Phase 8 adds the binary builds, the npm publishing job, and checks that each binary runs `kanon verify` on a sample project.
-- Owner actions, Phase 8: register `kanon-engine` on PyPI and npm and create the npm scope for the platform packages.
+- Owner actions, Phase 8: register `kanon-engine` on PyPI and npm and create an npm scope for the platform packages; the scope name is chosen and checked in Phase 8.
+- A binary bundles a fixed set of dependencies, so a local code plugin (ADR-018) that imports a package outside that set fails under the npm build; data plugins are unaffected (assessment, untested). Phase 6 decides how code plugins reach binary installs.
 - Untested: binary size, start-up time and antivirus false positives on Windows; Phase 8 measures them, and the `uvx` fallback stays if a platform fails.
 - ADR-005: Kanon is also distributed through npm. ADR-006: `kanon-engine` is the name in every ecosystem.

@@ -24,12 +24,12 @@ updated: 2026-12-16
 | Types | mypy `strict` for `core`, `model`, `interfaces`, `enforce` and every new module; `check_untyped_defs` elsewhere until refactored | `lint` job: `mypy` |
 | Coverage | `pytest-cov`, line and branch, `--cov-fail-under` at the P2-08 baseline, rising to 85 by P2-14 | check job, Ubuntu |
 | Duplication | one Git adapter and one document model (source-search test, P2-09); import direction (ADR-018) | check job: tests |
-| Size | modules at most 400 lines, functions at most 60 (a structure test); Ruff `PLR0915` | check job: tests |
+| Size | modules at most 400 lines and functions at most 60 lines (a structure test); statements per function at most 50 (Ruff `PLR0915`, `max-statements`) | check job: tests; `lint` job: `ruff check` |
 
 - **Standards profile (projects):** a data plugin (ADR-018) holding detection markers, the commands for lint, format check, type check, test and coverage, and thresholds. A tool the project already configures is adopted; a profile default is proposed and never imposed.
 - **Use:** the review policy runs the profile's commands as free checks before a model review (ADR-007 cost rules); setup's scan of a repository is Phase 7.
 - **Python profile (built in Phase 2):** markers `pyproject.toml`, `setup.cfg`; adopts Ruff, Black, Flake8 or Pylint; mypy or Pyright; pytest or unittest; coverage.py.
-- **Node.js profile (described):** marker `package.json`; package manager from the lockfile (npm, pnpm, Yarn, Bun); adopts the `lint`, `test` and `typecheck` scripts; ESLint, Biome or Prettier; `tsc --noEmit` when `tsconfig.json` exists; Vitest or Jest coverage. It needs only a new data plugin.
+- **Node.js profile (described):** marker `package.json`; package manager from the lockfile (npm, pnpm, Yarn, Bun); adopts the `lint`, `test` and `typecheck` scripts; ESLint, Biome or Prettier; `tsc --noEmit` when `tsconfig.json` exists; Vitest or Jest coverage. It needs only a new data plugin, provided the format supports markers of the forms "file present" and "JSON or TOML key present" (assessment; P2-10 builds the format).
 
 ## Basis
 

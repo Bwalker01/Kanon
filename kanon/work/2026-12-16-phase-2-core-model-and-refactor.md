@@ -8,7 +8,7 @@ updated: 2026-12-16
 
 > **Summary:** Decide Kanon's core model, enforcement layers, footprint, standards, work keys, record state and distribution
 > (D-2 to D-5, D-12, D-15, D-16), then refactor the engine into that structure (`kanon/docs/roadmap.md`, Phase 2).
-> **Decision needed:** Merge pull request #N to accept ADR-018 to ADR-024 and the roadmap update; R2's fixes were not independently reviewed.
+> **Decision needed:** Review and merge pull request #24 on GitHub; the merge is the approval.
 
 ## 1. Plan
 
@@ -134,6 +134,7 @@ The roadmap's Phase 2 exit, checked in P2-14: Phase 1 tests pass except those re
 | Item | Decision | Date | Basis |
 |---|---|---|---|
 | Plan | Approved | 2026-12-16 | Owner in chat: "Approve plan". Transcribed by the assistant for Bwalker01; commit `bea371e`; material: plan; sha256:82bc07de75f5d60efb6c102077693aa7bad6077a908a33a062d5dbfc2d118cd6 |
+| Result | Approved on merge of pull request #24 | 2026-12-16 | https://github.com/Bwalker01/Kanon/pull/24; a code owner's review is required to merge |
 
 ## 6. Cost
 

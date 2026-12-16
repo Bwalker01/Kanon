@@ -1,13 +1,14 @@
 ---
-type: work
-status: parked
-updated: 2026-11-19
+type: archive
+status: superseded
+updated: 2026-12-07
 ---
 
 # Review and Action Records
 
 > **Summary:** Plan, parked until Phase 2 (owner, 2026-11-19): let people tick action steps, add notes and comment on files or lines from GitHub (web, mobile, VS Code's GitHub Pull Requests extension) or plain Git, with the repository as the record and a short `kanon inbox` read for agents. Planned with the GitHub Project board.
 > **Decision needed:** None until Phase 2 is planned; then approve this plan and ADR-012 as set out in section 1.2, and keep or defer tier 2 (R-06).
+> **Archived 2026-12-07.** Superseded by `kanon/work/2026-12-07-inter-phase-roadmap.md` (owner, Q-9, 2026-12-07); input to Phases 4 and 5. Fixes after round D2 were not reviewed.
 
 ## 1. Plan
 

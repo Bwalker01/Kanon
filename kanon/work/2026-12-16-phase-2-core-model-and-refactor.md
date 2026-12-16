@@ -8,7 +8,7 @@ updated: 2026-12-16
 
 > **Summary:** Decide Kanon's core model, enforcement layers, footprint, standards, work keys, record state and distribution
 > (D-2 to D-5, D-12, D-15, D-16), then refactor the engine into that structure (`kanon/docs/roadmap.md`, Phase 2).
-> **Decision needed:** Answer Q-7 in section 2 (how approved records are handled when codes become work keys).
+> **Decision needed:** None yet: review round P2 follows the P1 fixes.
 
 ## 1. Plan
 
@@ -103,7 +103,7 @@ The roadmap's Phase 2 exit, checked in P2-14: Phase 1 tests pass except those re
 | 2026-12-16 | Q-4 The `guard-bypass-fixes` branch. (a) Kritos reviews it as input to D-3, and fixes that suit the chosen layers are carried into the build; (b) the branch is dropped and the guard redesigned under D-3. Recommended and default: (a) | 2026-12-16: (b), "Drop it"; deletion is owner action A-1 |
 | 2026-12-16 | Q-5 "forge" in the Q-3 answer. (a) a typo for Kanon; (b) a planned rename; (c) something separate. No default | 2026-12-16: (a), "Kanon (typo)" |
 | 2026-12-16 | Q-6 Other package managers. (a) language-neutral design now, npm and Java after 1.0; (b) npm in 1.0 too; (c) all in 1.0. Recommended and default: (a) | 2026-12-16: (b), "npm in 1.0 too"; D-16 added as P2-07 with the roadmap update |
-| 2026-12-16 | Q-7 Approved records under work keys (review G-2). Approvals hash the record text, so renaming codes inside approved work files fails `verify`. (a) migrate only open records; completed records keep their codes, and an old-to-new map lets tools and readers resolve them; (b) migrate everything and the owner re-approves each changed record; (c) change what the approval hash covers so identifiers are normalised first (amends ADR-013, decided in P2-02). Recommended and default: (a), since it changes no approved text and needs no re-approval | open |
+| 2026-12-16 | Q-7 Approved records under work keys (review G-2). Approvals hash the record text, so renaming codes inside approved work files fails `verify`. (a) migrate only open records; completed records keep their codes, and an old-to-new map lets tools and readers resolve them; (b) migrate everything and the owner re-approves each changed record; (c) change what the approval hash covers so identifiers are normalised first (amends ADR-013, decided in P2-02). Recommended and default: (a), since it changes no approved text and needs no re-approval | 2026-12-16: (a), "Migrate open only" |
 
 ## 3. Actions
 

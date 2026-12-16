@@ -1,6 +1,6 @@
 ---
 type: work
-status: awaiting-approval
+status: in-progress
 updated: 2026-12-16
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-12-16
 
 > **Summary:** Decide Kanon's core model, enforcement layers, footprint, standards, work keys, record state and distribution
 > (D-2 to D-5, D-12, D-15, D-16), then refactor the engine into that structure (`kanon/docs/roadmap.md`, Phase 2).
-> **Decision needed:** Approve the plan, revised for Q-8 (`kanon approve phase-2-core-model-and-refactor --plan` or a reply).
+> **Decision needed:** None yet: the plan is approved and decision records ADR-018 to ADR-024 are being written.
 
 ## 1. Plan
 
@@ -122,13 +122,15 @@ The roadmap's Phase 2 exit, checked in P2-14: Phase 1 tests pass except those re
 | Round | Items | Reviewer | Verdict | Blocking | Outcome |
 |---|---|---|---|---|---|
 | P1 | Plan (b540a27) | Kritos (`kritos-reviewer` agent) | correct | G-1 to G-4 | G-1: group B items moved to their own work files (section 1.4); P2-14's exit shown on its own work file. G-2: approved records under migration put to the owner as Q-7; Git history and commit messages out of scope. G-3: the roadmap update given to P2-07 with its rows and acceptance. G-4: each record event given a Phase 2 source or a deferral in P2-06. Non-blocking G-5 (P2-11 before P2-12; state records migrated), G-6 and G-7 (open-branch and plugin risks), G-8 (standards profile interface), G-9 (source search test; evidence widened), G-10 (baseline gate), G-11 (test count and `init.py` files corrected), G-12 (guard findings named by file), G-13 (ADR amendments per item) and G-14 (npm name check; host settings as owner actions) applied |
-| P2 | P1 fixes and Q-7 (14ba5a5) | Kritos (`kritos-reviewer` agent) | escalate | G-15, G-16 | G-1, G-3 and G-4 closed; G-2 partly. G-15 (open records with an approval hash) put to the owner as Q-8. G-16: P2-11 acceptance now fails a script that migrates nothing. Non-blocking G-17 (code types from a scan), G-18 (model meets the roadmap row; write path in Phase 4), G-19 (P2-14 after P2-13; post-merge check recorded in the Phase 3 plan; status lines out of scope), G-20 (evidence), G-21 (open guard limits) and G-22 (open branches keep their names) applied. These fixes were not independently reviewed: round limit reached, owner decides |
+| P2 | P1 fixes and Q-7 (14ba5a5) | Kritos (`kritos-reviewer` agent) | escalate | G-15, G-16 | G-1, G-3 and G-4 closed; G-2 partly. G-15 (open records with an approval hash) put to the owner as Q-8. G-16: P2-11 acceptance now fails a script that migrates nothing. Non-blocking G-17 (code types from a scan), G-18 (model meets the roadmap row; write path in Phase 4), G-19 (P2-14 after P2-13; post-merge check recorded in the Phase 3 plan; status lines out of scope), G-20 (evidence), G-21 (open guard limits) and G-22 (open branches keep their names) applied. These fixes were not independently reviewed: round limit reached, owner decides. Owner reviewed 2026-12-16 |
 
 - After round P2, the owner answered Q-8 (2026-12-16): P2-05, P2-06, P2-07, P2-11, P2-12 and section 1.6 were revised to keep every existing record's codes and record the migration as backlog technical debt. Not independently reviewed; the owner decides at plan approval.
 
 ## 5. Decision
 
-Pending.
+| Item | Decision | Date | Basis |
+|---|---|---|---|
+| Plan | Approved | 2026-12-16 | Owner in chat: "Approve plan". Transcribed by the assistant for Bwalker01; commit `bea371e`; material: plan; sha256:82bc07de75f5d60efb6c102077693aa7bad6077a908a33a062d5dbfc2d118cd6 |
 
 ## 6. Cost
 

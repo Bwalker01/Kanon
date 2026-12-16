@@ -1,7 +1,7 @@
 ---
 type: decision
 status: accepted
-updated: 2026-11-18
+updated: 2026-12-16
 ---
 
 # ADR-011: Desk and Atlas
@@ -33,3 +33,4 @@ updated: 2026-11-18
 - ADR-009: `REVIEW.md` and `STATUS.md` leave the layout; `kanon/local/` and the roadmap join it.
 - ADR-008: chat points to the Desk.
 - The Desk page keeps ticks in the browser only; decisions return through chat (and `kanon approve`, planned in P1-05).
+- Amended by ADR-023 (proposed, 2026-12-16): the Desk shows each work file's state derived from Git.

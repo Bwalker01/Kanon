@@ -1,7 +1,7 @@
 ---
 type: decision
 status: accepted
-updated: 2026-11-16
+updated: 2026-12-16
 ---
 
 # ADR-006: Names
@@ -28,3 +28,4 @@ updated: 2026-11-16
 ## Consequences
 
 - Documentation spells the name out where "canon" could be confused.
+- Amended by ADR-024 (proposed, 2026-12-16): `kanon-engine` is the package name on PyPI and npm.

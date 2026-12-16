@@ -1,7 +1,7 @@
 ---
 type: decision
 status: accepted
-updated: 2026-11-18
+updated: 2026-12-16
 ---
 
 # ADR-009: File Structure
@@ -33,3 +33,4 @@ updated: 2026-11-18
 - `kanon init` creates this layout from Phase 1.
 - `AGENTS.md` and `CLAUDE.md` superseded by ADR-010: they are not part of Kanon's layout.
 - Superseded in part by ADR-011: the review list and status page are generated per person.
+- Amended by ADR-020, ADR-022 and ADR-023 (proposed, 2026-12-16): engine material leaves the project; folders appear on first use; new work files carry a `key`; `status` is the last state written on the branch.

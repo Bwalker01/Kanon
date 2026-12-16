@@ -1,7 +1,7 @@
 ---
 type: decision
 status: accepted
-updated: 2026-11-18
+updated: 2026-12-16
 ---
 
 # ADR-008: Agent Conduct and Writing
@@ -30,3 +30,4 @@ updated: 2026-11-18
 
 - `kanon verify` applies the mechanical writing checks; the reviewer applies the rest.
 - Superseded in part by ADR-011: chat points to the Desk, not `REVIEW.md`.
+- Amended by ADR-020 (proposed, 2026-12-16): the conduct standard lives in the Kanon package and is rendered into agent files; it still changes only by decision record.

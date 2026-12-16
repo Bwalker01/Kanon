@@ -1,6 +1,6 @@
 ---
 type: work
-status: in-progress
+status: awaiting-approval
 updated: 2026-12-16
 ---
 
@@ -8,7 +8,7 @@ updated: 2026-12-16
 
 > **Summary:** Decide Kanon's core model, enforcement layers, footprint, standards, work keys, record state and distribution
 > (D-2 to D-5, D-12, D-15, D-16), then refactor the engine into that structure (`kanon/docs/roadmap.md`, Phase 2).
-> **Decision needed:** None yet: the plan is approved and decision records ADR-018 to ADR-024 are being written.
+> **Decision needed:** Merge pull request #N to accept ADR-018 to ADR-024 and the roadmap update; R2's fixes were not independently reviewed.
 
 ## 1. Plan
 
@@ -105,7 +105,7 @@ The roadmap's Phase 2 exit, checked in P2-14: Phase 1 tests pass except those re
 | 2026-12-16 | Q-6 Other package managers. (a) language-neutral design now, npm and Java after 1.0; (b) npm in 1.0 too; (c) all in 1.0. Recommended and default: (a) | 2026-12-16: (b), "npm in 1.0 too"; D-16 added as P2-07 with the roadmap update |
 | 2026-12-16 | Q-7 Approved records under work keys (review G-2; widened by Q-8). Approvals hash the record text, so renaming codes inside approved work files fails `verify`. (a) migrate only open records; completed records keep their codes, and an old-to-new map lets tools and readers resolve them; (b) migrate everything and the owner re-approves each changed record; (c) change what the approval hash covers so identifiers are normalised first (amends ADR-013, decided in P2-02). Recommended and default: (a), since it changes no completed approved text and needs no re-approval | 2026-12-16: (a), "Migrate open only" |
 | 2026-12-16 | Q-8 Open records that already hold an approval (review G-15). An open work file can carry a plan or item approval hash before it merges, so migrating it fails `verify`. (a) any record with a recorded approval keeps its codes until it completes, and work keys apply to records created or approved after P2-11; (b) only text outside the approved material is migrated; (c) the owner re-approves each migrated open record. Recommended and default: (a), since no approved text changes and the map resolves the old codes | 2026-12-16: none of the options; every existing record keeps its codes, keys apply from P2-11, and the migration is backlog technical debt: verbatim in `kanon/sources.md` section 24. This supersedes Q-7's "migrate open only" and its old-to-new map |
-| 2026-12-16 | Q-9 Package structure (P2-01, under Q-1). (a) layered: `core`, `model`, `interfaces`, `enforce`, `builtin`, `services` and `cli`, with imports pointing one way; (b) feature slices over a shared core; (c) a `kanon-core` distribution plus separately published plugin packages. Trade-offs: (a) one package and explicit interfaces, with more packages to move between and an import-direction test to keep; (b) code sits beside its command, but interfaces stay implicit and slices can each grow their own helpers, the duplication Phase 2 removes; (c) closest to the Pantheon and other ecosystems, but several packages to version and publish from Phase 2. Recommended and default: (a), since its boundaries allow a later split into (c) | 2026-12-16: (a), "Layered" |
+| 2026-12-16 | Q-9 Package structure (P2-01, under Q-1). (a) layered: `core`, `model`, `interfaces`, `enforce`, `builtin`, `services` and `cli`, with imports pointing one way; (b) feature slices over a shared core; (c) a `kanon-core` distribution plus separately published plugin packages. Trade-offs: (a) one package and explicit interfaces, with more packages to move between and an import-direction test to keep; (b) code sits beside its command, but interfaces stay implicit and slices can each grow their own helpers, the duplication Phase 2 removes; (c) closest to the Pantheon and other ecosystems, but several packages to version and publish from Phase 2. Recommended and default: (a), since its boundaries allow a later split into (c). Trade-offs transcribed from the question dialog after the answer, 2026-12-16 | 2026-12-16: (a), "Layered" |
 
 ## 3. Actions
 
@@ -124,7 +124,8 @@ The roadmap's Phase 2 exit, checked in P2-14: Phase 1 tests pass except those re
 |---|---|---|---|---|---|
 | P1 | Plan (b540a27) | Kritos (`kritos-reviewer` agent) | correct | G-1 to G-4 | G-1: group B items moved to their own work files (section 1.4); P2-14's exit shown on its own work file. G-2: approved records under migration put to the owner as Q-7; Git history and commit messages out of scope. G-3: the roadmap update given to P2-07 with its rows and acceptance. G-4: each record event given a Phase 2 source or a deferral in P2-06. Non-blocking G-5 (P2-11 before P2-12; state records migrated), G-6 and G-7 (open-branch and plugin risks), G-8 (standards profile interface), G-9 (source search test; evidence widened), G-10 (baseline gate), G-11 (test count and `init.py` files corrected), G-12 (guard findings named by file), G-13 (ADR amendments per item) and G-14 (npm name check; host settings as owner actions) applied |
 | P2 | P1 fixes and Q-7 (14ba5a5) | Kritos (`kritos-reviewer` agent) | escalate | G-15, G-16 | G-1, G-3 and G-4 closed; G-2 partly. G-15 (open records with an approval hash) put to the owner as Q-8. G-16: P2-11 acceptance now fails a script that migrates nothing. Non-blocking G-17 (code types from a scan), G-18 (model meets the roadmap row; write path in Phase 4), G-19 (P2-14 after P2-13; post-merge check recorded in the Phase 3 plan; status lines out of scope), G-20 (evidence), G-21 (open guard limits) and G-22 (open branches keep their names) applied. These fixes were not independently reviewed: round limit reached, owner decides. Owner reviewed 2026-12-16 |
-| R1 | Group A result (8dc8181) | Kritos (`kritos-reviewer` agent) | correct | H-1 to H-6 | H-1: ADR-019 states its scope and places every enforcement finding by the file holding its fix, K-401 under host, uncited findings listed for P2-13. H-2: the host guarantee labelled untested, with P2-13's live ruleset check. H-3: ADR-023 states the completion rule (Result row, or every item approved) and restates the trial: 8 of 10 complete, #4 and #15 correctly not. H-4: the merge-review check, guard hook and deny rules are enforcement whatever plugin is chosen. H-5: each structure's trade-offs recorded in Q-9, as shown to the owner in the question's options. H-6: ADR-023 states approval identity and how a local-only merge is treated. Non-blocking H-7 to H-17 applied |
+| R1 | Group A result (8dc8181) | Kritos (`kritos-reviewer` agent) | correct | H-1 to H-6 | H-1: ADR-019 states its scope and places every enforcement finding by the file holding its fix, K-401 under host, uncited findings listed for P2-13. H-2: the host guarantee labelled untested, with P2-13's live ruleset check. H-3: ADR-023 states the completion rule (Result row, or every item approved) and restates the trial: 8 of 10 complete; #4 and #15 not, and see round R2 (H-18). H-4: the merge-review check, guard hook and deny rules are enforcement whatever plugin is chosen. H-5: each structure's trade-offs recorded in Q-9, as shown to the owner in the question's options. H-6: ADR-023 states approval identity and how a local-only merge is treated. Non-blocking H-7 to H-17 applied |
+| R2 | R1 fixes (5cdc99f) | Kritos (`kritos-reviewer` agent) | correct | H-18, H-19 | H-1 to H-17 closed (H-1 and H-3 partly). H-18: ADR-023 states that #4 and #15 were closed by later commits the rule would still need, and adds the partly merged items case with its P2-12 remedy. H-19: K-33 and the `verify` known limits K-51, K-53 and K-54 placed. Non-blocking H-20 (uncited findings listed), H-21 (host row partly tested), H-22 (`schema.py` and templates placed), H-23 (harnesses without hooks) and H-24 (Q-9 trade-offs marked as transcribed after the answer) applied. Not independently reviewed: round limit reached, owner decides |
 
 - After round P2, the owner answered Q-8 (2026-12-16): P2-05, P2-06, P2-07, P2-11, P2-12 and section 1.6 were revised to keep every existing record's codes and record the migration as backlog technical debt. Not independently reviewed; the owner decides at plan approval.
 
@@ -137,3 +138,7 @@ The roadmap's Phase 2 exit, checked in P2-14: Phase 1 tests pass except those re
 ## 6. Cost
 
 Recorded when work starts.
+
+| Step | Output (main) | Output (subagents) | Cache writes | Cache reads | Estimated cost |
+|---|---|---|---|---|---|
+| Phase 2 plan and group A (P1, P2, R1, R2) | 93,400 | 82,737 | 539,590 | 22,889,182 | incomplete: $6.97 so far |

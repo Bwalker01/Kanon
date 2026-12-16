@@ -19,7 +19,7 @@ updated: 2026-12-16
 
 | Layer | Guarantees | Test |
 |---|---|---|
-| Host branch rules | Nothing reaches `main` except by a pull request that a code owner merges, with merge commits, no force push or deletion, and the check job passing | Untested: `protect` writes a classic rule with no required checks, and the `main` ruleset that holds them (ADR-015) has no test; P2-13 adds a live check of the ruleset |
+| Host branch rules | Nothing reaches `main` except by a pull request that a code owner merges, with merge commits, no force push or deletion, and the required checks passing (CI, below) | Partly tested: `test_protect_sets_code_owner_reviews_and_merge_commits_only` covers the classic rule; the required checks and the `main` ruleset (ADR-015) are untested until P2-13's live check |
 | Kanon's App identity | Agents act on the host only as the App, so the person's merge is a separate identity's act (ADR-014, ADR-016) | `tests/test_github.py`, `tests/test_identity.py` |
 | `kanon verify`, required in CI and run by the pre-commit hook | Approvals match their hashes, merges follow review, records follow the layout and writing rules | `tests/test_verify.py`, `test_verify_merge.py`, `test_verify_scope.py`, `test_approve.py` |
 | Guard and deny rules (Claude Code) | Early warning only: blocks modelled destructive deletions, reviewer writes and `gh` writes; denies `kanon approve` and edits to `kanon.toml` | `tests/test_guard.py`; deny rules: `tests/test_approve.py`, `tests/test_github.py`, written but not exercised live |
@@ -27,10 +27,11 @@ updated: 2026-12-16
 - **Findings by layer.** Scope: every finding in `kanon/work/2026-11-18-destructive-command-guard.md` and `kanon/work/2026-11-16-phase-1-plan.md` whose fix lives in enforcement code, placed by the file that holds its fix; findings fixed elsewhere (cost, Desk display, schema, setup) are not enforcement.
   - Guard (`guard.py`): K-29, K-101 to K-114, K-260 to K-268, K-341, K-343 to K-345, K-351, K-360 to K-363, K-367, K-368, K-384, K-407; K-440 (a regression, reverted).
   - Guard, known limits, covered by the host and `verify` layers: K-420 to K-425, K-441 to K-445; K-265 above is a false block accepted as the safe side.
-  - Deny rules (`sync.py`): K-347, K-408.
+  - Deny rules (`sync.py`): K-33, K-347, K-408.
   - `verify`, approvals and the merge hook (`approve.py`, `branch.py`, `verify.py`, CI history depth): K-52, K-340, K-342, K-346, K-348 to K-350, K-364, K-365, K-380 to K-383, K-385, K-386, K-388 to K-391, K-400.
+  - `verify`, known limits (phase-1 plan, "Known limits of `kanon verify`", with B-3, E-6, E-9 and E-10): K-51, K-53, K-54.
   - Host and App (`github.py`, `desk.py`): K-392, K-401 to K-406, K-409 to K-411, K-413, K-414.
-  - Cited in no code or test; P2-13 confirms their layer: K-366, K-369, K-387, K-393, K-412, K-415, K-416.
+  - Placed from their review rows, being cited in no code or test: K-105, K-107 to K-109, K-268, K-392, K-405. Not placed, as neither code nor review row shows their fix; P2-13 confirms their layer: K-366, K-369, K-387, K-393, K-412, K-415, K-416.
 - **ADR-013:** accepted as written, except that its Consequences no longer point to `guard-bypass-fixes`; its "tamper-evident only" bypasses stay, and the host layer is what makes the merge tamper-proof.
 - **CI (amends ADR-007):** the check job (tests, coverage, `kanon verify`) and the `lint` job (ADR-021) are required status checks on `main` in the ruleset.
 

@@ -31,12 +31,12 @@ updated: 2026-12-16
 
 - **Commands mapped:** `new`, `status`, `questions` and `desk` read work through the lifecycle; `branch` uses the branch strategy; `github` is the host; `sync` drives the harness; `profile` edits the person; `usage`, `init` and `docs` (ADR-020) are services; `approve`, `request-changes`, `transcribe`, `verify`, the merge hook and the guard are enforcement.
 - **Plugin format:** a folder holding `kanon-plugin.toml` (name, version, kind, `requires-kanon`, entry) plus data files. Data kinds (lifecycle, standards profile, agent) need no code; code kinds name a Python `module:object` that implements the interface. Built-ins ship in the package in the same format; a project selects one per interface under `[modules]` in `kanon.toml`.
-- **Trust boundary (Phase 2):** plugins load only from the package's built-ins and from local paths listed under `[plugins]` in `kanon.toml`. Enforcement (document model, approvals, `verify`, the merge-review check, guard and Kanon's deny rules) is never a plugin and cannot be replaced; `kanon sync` installs the guard hook and deny rules whatever harness plugin is chosen. Pinning, hashes and review of outside entries wait for Phase 6.
+- **Trust boundary (Phase 2):** plugins load only from the package's built-ins and from local paths listed under `[plugins]` in `kanon.toml`. Enforcement (document model, approvals, `verify`, the merge-review check, guard and Kanon's deny rules) is never a plugin and cannot be replaced; `kanon sync` installs the guard hook and deny rules whatever harness plugin is chosen, where the harness supports hooks and deny rules. Pinning, hashes and review of outside entries wait for Phase 6.
 - **Structure (owner, Q-9):** layered, with imports pointing one way: `cli` to `services` to `interfaces` and `enforce` to `core`; `builtin` imports only `interfaces`, `model` and `core`.
 
   | Package | Holds |
   |---|---|
-  | `core` | document model, Git adapter, settings loader |
+  | `core` | document model (from `schema.py` and the parsers), Git adapter, settings loader, templates |
   | `model` | the entities above |
   | `interfaces` | the seven interfaces and the plugin loader |
   | `enforce` | approvals (`approve`, `transcribe`, `request-changes`), `verify`, merge hook, guard, deny rules |

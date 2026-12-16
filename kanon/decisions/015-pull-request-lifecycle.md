@@ -1,7 +1,7 @@
 ---
 type: decision
 status: accepted
-updated: 2026-11-24
+updated: 2026-12-16
 ---
 
 # ADR-015: Pull Request Lifecycle
@@ -39,3 +39,4 @@ updated: 2026-11-24
 - Pull requests from forks get a read-only token, so they are not returned to draft automatically.
 - `kanon github pr` opens drafts; `kanon github ready` and `kanon github draft` change the state as the App (`kanon/work/2026-11-23-pull-request-draft-support.md`). Not yet run against GitHub. GitHub offers drafts on private repositories only on paid plans (assessment); on GitHub Free there `kanon github pr` fails with GitHub's message. GraphQL is reached at `<API>/graphql`, so GitHub Enterprise Server is not supported.
 - On acceptance, ADR-007 and ADR-014 are annotated as amended by this record.
+- Amended by ADR-023 (proposed, 2026-12-16): the merge is read from Git as the work's completion, with no further commit.

@@ -188,3 +188,13 @@ and bot reviews do not. A small Actions job, not the assistant, returns it to dr
 ## 22. Completion Records (2026-12-07)
 
 > as part of refinement, the accurate status work will have to provide an easy and interactable way to mark work as done/resolved/merged/approved. work can't be completed and then require another random merge to mark it as such. fit into the roadmap before 1.0 at a suitable place where this can be investigated and a better method can be identified for records.
+
+## 23. Phase 2 Standards and Ecosystems (2026-12-16)
+
+> Start with those options, but make them easily configurable and swappable with whatever the live environment may be using or whatever it's own users may be using. those standards are fine for the development of forge itself. keep in mind that forge will need to aim toward availability for other language's package managers too - such as adding to npm for node js/ts projects or the applicable ones for java development, etc. this should be approached in an easily applicable way, so that parts, components and capability is as reusable across all as easily as possible and there's a focus on reduction of duplication.
+
+Chosen in questions: "forge" was a typo for Kanon; an npm package is in release 1.0 ("npm in 1.0 too"); the `guard-bypass-fixes` branch is dropped ("Drop it").
+
+## 24. Existing Codes (2026-12-16)
+
+> codes remain as-are until the actual work to change them is in and they change from that point, leaving all existing ones as the old format, with tech debt recorded that a migration should be done of the old codes as a backlog item to be slotted into a phase where appropriate and/or necessary.

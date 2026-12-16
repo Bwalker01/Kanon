@@ -1,7 +1,7 @@
 ---
 type: decision
 status: accepted
-updated: 2026-12-07
+updated: 2026-12-16
 ---
 
 # ADR-007: GitHub Mode and Cost Control
@@ -32,3 +32,4 @@ updated: 2026-12-07
 
 - Branches, pull requests and Kanon's identity (a GitHub App) in Phase 1; the Project board in Phase 2 (owner, 2026-11-17).
 - Roadmap of 2026-12-07: the Project board moves to Phase 5; per-stage pull requests, review rounds and budgets are decided in Phase 3; enforcement and CI gates in Phase 2; the "Source of truth" bullet widens to tracker keys, imported ticket context and merges read back as completion in Phases 2 and 5; hosts beyond GitHub after 1.0 (`kanon/docs/roadmap.md`, `kanon/work/2026-12-07-inter-phase-roadmap.md` section 1.2).
+- Amended by ADR-019, ADR-021 and ADR-023 (proposed, 2026-12-16): the check and `lint` jobs, with `kanon verify` and the standards gates, are required checks; a merge is read back from Git as completion.

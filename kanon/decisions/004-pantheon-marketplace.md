@@ -1,7 +1,7 @@
 ---
 type: decision
 status: accepted
-updated: 2026-12-07
+updated: 2026-12-16
 ---
 
 # ADR-004: Pantheon Marketplace
@@ -33,3 +33,4 @@ updated: 2026-12-07
 - The `pantheon` repository is required by Phase 4.
 - Pinned copies keep projects working when the marketplace changes.
 - Roadmap of 2026-12-07: the Pantheon is Phase 6, before release 1.0, with entry types widened by a decision in that phase; one plugin format for entries and built-ins is fixed in Phase 2 (`kanon/docs/roadmap.md`; `kanon/work/2026-12-07-inter-phase-roadmap.md` section 1.2).
+- Amended by ADR-018 (proposed, 2026-12-16): entries use Kanon's plugin format; Phase 2 loads only built-ins and local plugins.

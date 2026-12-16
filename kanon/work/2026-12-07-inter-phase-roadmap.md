@@ -1,14 +1,14 @@
 ---
 type: work
-status: awaiting-approval
-updated: 2026-12-07
+status: complete
+updated: 2026-12-16
 ---
 
 # Inter-Phase Roadmap
 
 > **Summary:** Between Phase 1 and Phase 2: re-evaluate the roadmap against the owner's direction of 2026-12-07
 > (`kanon/sources.md`, sections 21 and 22) and existing decisions, toward a releasable Kanon. Draft in section 1.5.
-> **Decision needed:** Review and merge pull request #23 on GitHub; the merge is the approval.
+> **Decision needed:** None. The owner merged pull request #23 (`ed0ddea`), which approves the result.
 
 ## 1. Plan
 
